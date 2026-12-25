@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#0d0e12">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Ayvo">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Ayvo Team</title>
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+  <script src="/notify.js" defer></script>
+</head>
+<body>
+
+  <!-- Anmeldung -->
+  <main id="login" class="login" hidden>
+    <div class="login-card">
+      <img class="login-mark" src="/logo.png" alt="">
+      <h1 class="wordmark chrome">AYVO</h1>
+      <p class="eyebrow">Team-Panel</p>
+      <p id="login-error" class="alert" role="alert" hidden></p>
+      <a class="btn btn-primary btn-lg" href="/auth/login"><span data-icon="login"></span>Mit Discord anmelden</a>
+      <a class="btn btn-lg" href="/mitmachen"><span data-icon="external"></span>Zur Startseite, ohne Anmeldung</a>
+      <p class="fine">Zugang nur für Mitglieder des Ayvo Teams.<br>Berechtigt sind Support, Moderation, Developer und Management.<br>Noch nicht im Team? <a href="/bewerben">Jetzt bewerben</a><br><a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a> · <a href="/agb">AGB</a></p>
+    </div>
+  </main>
+
+  <!-- Panel -->
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <button id="nav-toggle" class="icon-btn nav-toggle" type="button" aria-label="Menü öffnen" aria-expanded="false" aria-controls="sidebar"><span data-icon="menu"></span></button>
+        <img src="/logo.png" alt="">
+        <span class="wordmark chrome">AYVO</span>
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="brand-label">Team</span>
+      </div>
+      <div class="me">
+        <img id="me-avatar" class="avatar" alt="">
+        <div class="me-text"><strong id="me-name"></strong><span id="me-role"></span></div>
+        <button id="logout" class="icon-btn" type="button" aria-label="Abmelden" title="Abmelden"><span data-icon="logout"></span></button>
+      </div>
+    </header>
+
+    <div class="shell">
+    <!-- Seitenleiste: alle Bereiche, gruppiert. Gruppen ohne sichtbaren Eintrag blendet app.js aus. -->
+    <aside id="sidebar" class="sidebar">
+      <nav id="views" class="side-nav" aria-label="Bereiche">
+        <div class="nav-group">
+          <p class="nav-label">Arbeit</p>
+          <button class="tab" type="button" data-view="support" aria-current="page"><span data-icon="ticket"></span>Tickets</button>
+          <button class="tab" type="button" data-view="apps" hidden><span data-icon="idcard"></span>Bewerbungen</button>
+          <button class="tab" type="button" data-view="cases" hidden><span data-icon="layers"></span>Akten</button>
+          <button class="tab" type="button" data-view="dev" hidden><span data-icon="code"></span>Entwicklung</button>
+        </div>
+        <div class="nav-group">
+          <p class="nav-label">Team</p>
+          <button class="tab" type="button" data-view="team" hidden><span data-icon="users"></span>Team</button>
+          <button class="tab" type="button" data-view="data" hidden><span data-icon="idcard"></span>Teamdaten</button>
+          <button class="tab" type="button" data-view="updates" hidden><span data-icon="megaphone"></span>Updates</button>
+          <button class="tab" type="button" data-view="giveaways" hidden><span data-icon="gift"></span>Giveaways</button>
+        </div>
+        <div class="nav-group">
+          <p class="nav-label">Werkzeuge</p>
+          <button class="tab" type="button" data-view="ai"><span data-icon="sparkle"></span>Ayvo AI</button>
+          <button class="tab" type="button" data-view="drive" hidden><span data-icon="folder"></span>Drive</button>
+          <button class="tab" type="button" data-view="mail" hidden><span data-icon="mail"></span>Mail</button>
+          <button class="tab" type="button" data-view="vault" hidden><span data-icon="key"></span>Passwörter</button>
+          <button class="tab" type="button" data-view="beta" hidden><span data-icon="flask"></span>Beta</button>
+          <button class="tab" type="button" data-view="app" hidden><span data-icon="device"></span>App und Geräte</button>
+        </div>
+        <details class="nav-group nav-more">
+          <summary class="nav-label">Verwaltung</summary>
+          <button class="tab" type="button" data-view="access" hidden><span data-icon="lock"></span>Rechte</button>
+          <button class="tab" type="button" data-view="messages" hidden><span data-icon="pencil"></span>Nachrichten</button>
+          <button class="tab" type="button" data-view="storage" hidden><span data-icon="hdd"></span>Speicher</button>
+          <button class="tab" type="button" data-view="legal" hidden><span data-icon="shield"></span>Rechtliches</button>
+          <button class="tab" type="button" data-view="automod" hidden><span data-icon="shield"></span>AutoMod</button>
+        </details>
+        <a class="nav-help" href="/erste-schritte" target="_blank" rel="noopener"><span data-icon="info"></span>Erste Schritte im Team</a>
+      </nav>
+    </aside>
+    <nav id="bottom-nav" class="bottom-nav" aria-label="Schnellzugriff"></nav>
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1 id="page-title">Support</h1>
+          <p id="page-sub" class="muted"><span class="live" aria-hidden="true"></span>Live, aktualisiert sich automatisch</p>
+        </div>
+      </div>
+
+      <div id="view-support">
+      <section class="stats" aria-label="Übersicht">
+        <div class="card stat">
+          <span class="stat-label"><span data-icon="inbox"></span>Offen</span>
+          <strong id="stat-open" class="stat-value chrome">0</strong>
+        </div>
+        <div class="card stat">
+          <span class="stat-label"><span data-icon="claim"></span>In Bearbeitung</span>
+          <strong id="stat-claimed" class="stat-value chrome">0</strong>
+        </div>
+        <div class="card stat">
+          <span class="stat-label"><span data-icon="lock"></span>Heute geschlossen</span>
+          <strong id="stat-closed" class="stat-value chrome">0</strong>
+        </div>
+        <div class="card stat">
+          <span class="stat-label"><span data-icon="layers"></span>Gesamt</span>
+          <strong id="stat-total" class="stat-value chrome">0</strong>
+        </div>
+        <div class="card voice">
+          <div class="voice-head">
+            <span class="stat-label"><span data-icon="mic"></span>Sprach-Warteraum</span>
+            <strong id="voice-count" class="voice-count chrome">0</strong>
+          </div>
+          <div id="voice-list" class="voice-list"></div>
+        </div>
+      </section>
+
+      <section id="workspace" class="workspace">
+        <div class="card list-panel">
+          <div class="list-head">
+            <div id="tabs" class="tabs" role="tablist" aria-label="Status-Filter"></div>
+            <label class="search">
+              <span data-icon="search"></span>
+              <input id="search" type="search" placeholder="Nummer, Name oder Betreff" aria-label="Tickets durchsuchen" autocomplete="off">
+            </label>
+          </div>
+          <ul id="tickets" class="ticket-list" aria-label="Tickets"></ul>
+        </div>
+        <div id="detail" class="card detail-panel" aria-live="polite"></div>
+      </section>
+      </div>
+
+      <!-- Team-Verwaltung: für Founder, Discord Manager, Management und Team-Leitungen -->
+      <section id="view-team" class="team-grid" hidden>
+        <div class="card team-panel">
+          <div class="panel-head">
+            <h2>Mitglieder <span id="team-count" class="muted small"></span></h2>
+            <div class="team-tools">
+              <label class="search">
+                <span data-icon="search"></span>
+                <input id="team-search" type="search" placeholder="Name, @tag oder Rolle" aria-label="Team durchsuchen" autocomplete="off">
+              </label>
+              <label class="field inline"><select id="team-role" aria-label="Nach Rolle filtern"></select></label>
+            </div>
+          </div>
+          <p id="team-hint" class="note" hidden></p>
+          <div id="team-list" class="team-list"></div>
+        </div>
+        <div class="team-side">
+          <form id="grant" class="card form-card">
+            <h2><span data-icon="userplus"></span>Rolle vergeben</h2>
+            <div class="field"><span>Mitglied</span><div id="grant-pick"></div></div>
+            <label class="field"><span>Rolle</span>
+              <select id="grant-role" required></select>
+            </label>
+            <label class="check"><input id="grant-announce" type="checkbox" checked>In #team-updates verkünden</label>
+            <button class="btn btn-primary" type="submit"><span data-icon="check"></span>Rolle vergeben</button>
+            <p class="hint">Du kannst nur Rollen vergeben, die unter deiner eigenen stehen. Leitungen bekommen die Team-Rolle automatisch mit.</p>
+          </form>
+          <div id="away-card" class="card form-card">
+            <h2><span data-icon="clock"></span>Abwesend</h2>
+            <div id="away-list" class="away-list"></div>
+            <form id="away-form" class="away-form" hidden>
+              <div class="field"><span>Mitglied</span><div id="away-pick"></div></div>
+              <div class="grid-2 even">
+                <label class="field"><span>Ab <em>leer: sofort</em></span><input id="away-from" type="date"></label>
+                <label class="field"><span>Bis</span><input id="away-until" type="date" required></label>
+              </div>
+              <label class="field"><span>Grund <em>optional, steht in #team-chat</em></span><input id="away-reason" maxlength="200" placeholder="z.B. Urlaub, Prüfungen, krank"></label>
+              <button class="btn" type="submit"><span data-icon="clock"></span>Abmelden</button>
+              <p class="hint">In der Zeit teilt der Bot der Person keine Tickets zu. Selbst geht das mit /abwesend und /wieder-da.</p>
+            </form>
+          </div>
+          <div class="card form-card">
+            <h2><span data-icon="mic"></span>Sprachchat</h2>
+            <p class="muted small">Wer wie lange in Sprachkanälen war, die letzten 7 Tage (AFK zählt nicht). Daneben die Zeit insgesamt.</p>
+            <div id="voice-times" class="away-list"></div>
+          </div>
+          <div id="server-card" class="card form-card" hidden>
+            <h2><span data-icon="refresh"></span>Server</h2>
+            <p class="muted small">Übernimmt neue Kanäle, Rollen, Farben und Panels aus der Konfiguration. Es wird nichts gelöscht.</p>
+            <button id="server-update" class="btn" type="button"><span data-icon="refresh"></span>Server aktualisieren</button>
+            <ul id="server-notes" class="notes" hidden></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Teamdaten: nur mit "Rollen verwalten" (Founder, Discord Manager, Management) -->
+      <section id="view-data" hidden>
+        <section class="stats data-stats" aria-label="Teamdaten Übersicht">
+          <div class="card stat"><span class="stat-label"><span data-icon="users"></span>Im Team</span><strong id="data-total" class="stat-value chrome">0</strong></div>
+          <div class="card stat"><span class="stat-label"><span data-icon="check"></span>Geprüft</span><strong id="data-checked" class="stat-value chrome">0</strong></div>
+          <div class="card stat"><span class="stat-label"><span data-icon="info"></span>Nicht bestätigt</span><strong id="data-unchecked" class="stat-value chrome">0</strong></div>
+          <div class="card stat"><span class="stat-label"><span data-icon="x"></span>Fehlt</span><strong id="data-missing" class="stat-value chrome">0</strong></div>
+        </section>
+        <div class="card data-panel">
+          <div class="data-head">
+            <div id="data-tabs" class="tabs" role="tablist" aria-label="Status-Filter"></div>
+            <div class="data-tools">
+              <select id="data-role" aria-label="Nach Rolle filtern"><option value="">Alle Rollen</option></select>
+              <label class="search">
+                <span data-icon="search"></span>
+                <input id="data-search" type="search" placeholder="Name, Sprache, Verfügbarkeit …" aria-label="Teamdaten durchsuchen" autocomplete="off">
+              </label>
+              <a class="btn" href="/api/team/data.csv" download><span data-icon="download"></span>CSV</a>
+              <button id="data-request" class="btn" type="button"><span data-icon="bell"></span>Erinnern</button>
+            </div>
+          </div>
+          <p id="data-hint" class="note" hidden></p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr id="data-cols"></tr></thead>
+              <tbody id="data-rows"></tbody>
+            </table>
+          </div>
+          <p class="muted small data-foot">Diese Angaben sind vertraulich. Wer das Team verlässt, dessen Daten löscht der Bot automatisch.</p>
+        </div>
+        <dialog id="data-dialog" class="drive-dialog task-dialog">
+          <form id="data-form" method="dialog" class="form-card" novalidate>
+            <h2 id="data-form-title">Teamdaten ändern</h2>
+            <div class="grid-3">
+              <label class="field"><span>Vorname</span><input id="df-first" maxlength="40" autocomplete="off"></label>
+              <label class="field"><span>Nachname <em>optional</em></span><input id="df-last" maxlength="60" autocomplete="off"></label>
+              <label class="field"><span>Alter</span><input id="df-age" type="number" min="13" max="99" step="1"></label>
+            </div>
+            <label class="field"><span>Verfügbarkeit</span><input id="df-avail" maxlength="120" placeholder="z.B. abends unter der Woche, ca. 5 Stunden" autocomplete="off"></label>
+            <div class="grid-2 even">
+              <label class="field"><span>Sprachen <em>optional</em></span><input id="df-lang" maxlength="100" placeholder="z.B. Deutsch, Englisch" autocomplete="off"></label>
+              <label class="field"><span>Nickname auf dem Server <em>leer = Vorname</em></span><input id="df-nick" maxlength="32" autocomplete="off"></label>
+            </div>
+            <p class="hint">Der Nickname wird auf dem Server gesetzt und bleibt, auch wenn die Person ihre Teamdaten später selbst ändert. Der Status (geprüft oder nicht bestätigt) bleibt, wie er ist.</p>
+            <div class="update-actions"><button id="df-cancel" class="btn" type="button">Abbrechen</button><button id="df-save" class="btn btn-primary" type="submit"><span data-icon="check"></span>Speichern</button></div>
+          </form>
+        </dialog>
+      </section>
+
+      <!-- Updates: Changelog in #updates, nur Founder, Discord Manager und Management -->
+      <section id="view-updates" class="team-grid" hidden>
+        <form id="update-form" class="card form-card" novalidate>
+          <h2><span data-icon="megaphone"></span>Neues Update</h2>
+          <label class="field"><span>Version</span>
+            <input id="up-version" maxlength="30" placeholder="z.B. 1.4.0" autocomplete="off" required>
+          </label>
+          <div class="grid-2 even">
+            <label class="field"><span>Neu <em>ein Punkt pro Zeile</em></span><textarea id="up-new" maxlength="900"></textarea></label>
+            <label class="field"><span>Verbessert</span><textarea id="up-improved" maxlength="900"></textarea></label>
+            <label class="field"><span>Behoben</span><textarea id="up-fixed" maxlength="900"></textarea></label>
+            <label class="field"><span>Entfernt</span><textarea id="up-removed" maxlength="900"></textarea></label>
+          </div>
+          <p class="hint">Markdown geht. Jeder Punkt bekommt automatisch ein passendes Emoji (siehe Vorschau). Ein eigenes vorn (Emoji-Knopf oder :ayvo_licht:) hat Vorrang. Leere Bereiche werden weggelassen.</p>
+          <div class="field"><span>Kanäle <em>mehrere möglich</em></span><div id="up-targets" class="up-targets"></div></div>
+          <label class="check"><input id="up-ping" type="checkbox">Rolle @Updates pingen <em class="muted small">nur im ersten Kanal</em></label>
+          <div class="update-actions">
+            <button id="up-send" class="btn btn-primary" type="submit"><span data-icon="send"></span>Veröffentlichen</button>
+          </div>
+        </form>
+        <div class="team-side">
+          <div class="card form-card">
+            <h2><span data-icon="sparkle"></span>Schneller ausfüllen</h2>
+            <div id="up-tpl-box" class="field" hidden><span>Vorlage <em>fertige Changelogs, z.B. zu Bot-Updates</em></span>
+              <div class="row-input"><select id="up-template"></select><button id="up-tpl-load" class="btn" type="button">Laden</button></div>
+            </div>
+            <label class="field"><span>Notizen oder Markdown <em>SandAI sortiert sie in Neu, Verbessert, Behoben, Entfernt</em></span>
+              <textarea id="up-ai" rows="5" maxlength="6000" placeholder="Stichpunkte, Commit-Liste oder ein Changelog von einer anderen KI einfügen"></textarea></label>
+            <div class="update-actions"><button id="up-ai-go" class="btn" type="button"><span data-icon="sparkle"></span>Mit KI ausfüllen</button></div>
+            <p class="hint">Füllt nur das Formular aus. Bitte prüfen, veröffentlicht wird erst mit dem Knopf links.</p>
+          </div>
+          <div class="card form-card">
+            <h2><span data-icon="layers"></span>Vorschau</h2>
+            <div id="up-preview" class="preview" aria-live="polite"></div>
+          </div>
+          <div class="card form-card">
+            <h2><span data-icon="refresh"></span>Zuletzt veröffentlicht</h2>
+            <ul id="up-list" class="up-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Entwicklung: Aufgaben und wer woran arbeitet (Entwicklung und Leitung) -->
+      <!-- Drive: eigene Ablage mit Ordnern, wie Google Drive -->
+      <section id="view-drive" class="drive" hidden>
+        <aside class="drive-side card">
+          <div class="drive-new">
+            <label class="btn btn-primary"><span data-icon="upload"></span>Hochladen<input id="drive-file" type="file" multiple hidden></label>
+            <button id="drive-newfile" class="btn" type="button"><span data-icon="file"></span>Neue Datei</button>
+            <button id="drive-newfolder" class="btn" type="button"><span data-icon="plus"></span>Neuer Ordner</button>
+          </div>
+          <nav id="drive-nav" class="drive-nav" aria-label="Drive">
+            <button class="tab" type="button" data-mode="mine" aria-current="page"><span data-icon="hdd"></span>Meine Ablage</button>
+            <button class="tab" type="button" data-mode="recent"><span data-icon="clock"></span>Zuletzt</button>
+            <button class="tab" type="button" data-mode="shared"><span data-icon="link"></span>Freigegeben</button>
+          </nav>
+          <div class="drive-quota">
+            <progress id="drive-meter" max="1" value="0"></progress>
+            <span id="drive-usage" class="muted small"></span>
+            <span id="drive-status" class="small" aria-live="polite"></span>
+          </div>
+        </aside>
+        <div id="drive-main" class="drive-main card">
+          <div class="drive-head">
+            <div id="drive-crumbs" class="drive-crumbs"></div>
+            <label class="search"><span data-icon="search"></span><input id="drive-search" type="search" placeholder="Im Drive suchen" aria-label="Im Drive suchen" autocomplete="off"></label>
+          </div>
+          <div class="drive-cols muted small" aria-hidden="true"><span>Name</span><span>Geändert</span><span>Größe</span><span></span></div>
+          <div id="drive-list" class="drive-list" role="table" aria-label="Dateien und Ordner"></div>
+          <p class="hint">Nur du siehst deine Ablage. Dateien hierher ziehen lädt sie in den offenen Ordner, Einträge auf einen Ordner ziehen verschiebt sie. Freigeben macht einen dauerhaften Link ohne Anmeldung. Textdateien (Notizen, Markdown, Code, CSV) öffnen per Klick im Editor. Eine Datei höchstens 2 GB.</p>
+        </div>
+        <dialog id="drive-dialog" class="drive-dialog">
+          <form method="dialog" class="form-card">
+            <h2 id="drive-dialog-title"></h2>
+            <input id="drive-dialog-input" maxlength="200" aria-label="Name">
+            <select id="drive-dialog-select" aria-label="Ziel-Ordner" hidden></select>
+            <div class="update-actions"><button id="drive-dialog-cancel" class="btn" type="button">Abbrechen</button><button id="drive-dialog-ok" class="btn btn-primary" type="submit" value="ok">OK</button></div>
+          </form>
+        </dialog>
+        <!-- Datei-Editor für Textdateien (Notizen, Markdown, Code, CSV ...) -->
+        <dialog id="drive-editor" class="drive-dialog drive-editor">
+          <form method="dialog" class="form-card">
+            <div class="editor-head">
+              <h2 id="editor-name"></h2>
+              <span id="editor-state" class="muted small" aria-live="polite"></span>
+            </div>
+            <textarea id="editor-text" spellcheck="false" aria-label="Inhalt der Datei"></textarea>
+            <div class="update-actions">
+              <span class="muted small editor-hint">Strg + S speichert</span>
+              <button id="editor-close" class="btn" type="button">Schließen</button>
+              <button id="editor-save" class="btn btn-primary" type="button"><span data-icon="check"></span>Speichern</button>
+            </div>
+          </form>
+        </dialog>
+      </section>
+
+      <!-- Speicher: wer im Drive wie viel Platz bekommt (Verwaltung) -->
+      <section id="view-storage" hidden>
+        <div class="stats storage-stats">
+          <div class="stat card"><span class="stat-label">Belegt im Drive</span><strong id="st-used" class="stat-value">–</strong></div>
+          <div class="stat card"><span class="stat-label">Frei auf dem Server</span><strong id="st-free" class="stat-value">–</strong></div>
+          <div class="stat card"><span class="stat-label">Zugesagt</span><strong id="st-promised" class="stat-value">–</strong></div>
+          <div class="stat card"><span class="stat-label">Standard pro Person</span><strong id="st-default" class="stat-value">–</strong></div>
+        </div>
+        <div class="card form-card">
+          <h2><span data-icon="hdd"></span>Speicher pro Person</h2>
+          <p class="hint">Leer lassen heißt Standard. 0 sperrt neue Uploads, vorhandene Dateien bleiben. Die Dateien selbst siehst du hier nicht, nur wie viel Platz sie brauchen. Liegt „Zugesagt“ deutlich über „Frei auf dem Server“, kann der Speicher knapp werden.</p>
+          <label class="search"><span data-icon="search"></span><input id="st-search" type="search" placeholder="Person suchen" aria-label="Person suchen" autocomplete="off"></label>
+          <div id="st-list" class="st-list" role="table" aria-label="Speicher pro Person"></div>
+        </div>
+      </section>
+
+      <!-- App und Geräte: Live-Daten der Ayvo-App und Geräteverwaltung (Entwicklung und Leitung) -->
+      <section id="view-app" hidden>
+        <p id="ap-setup" class="hint card ap-setup" hidden>Die App-Schnittstelle ist noch nicht eingerichtet: In der .env auf dem Server fehlt <code>APP_API_KEY</code>. Ohne Schlüssel kommen hier keine Live-Daten an. Wie die App sich meldet, steht in der README unter „App-Schnittstelle“.</p>
+        <div class="stats storage-stats">
+          <div class="stat card"><span class="stat-label">Live-Nutzer</span><strong id="ap-live" class="stat-value">–</strong></div>
+          <div class="stat card"><span class="stat-label">Heute aktiv</span><strong id="ap-today" class="stat-value">–</strong></div>
+          <div class="stat card"><span class="stat-label">Abstürze heute</span><strong id="ap-crash" class="stat-value">–</strong></div>
+          <div class="stat card"><span class="stat-label">KI-Antworten heute</span><strong id="ap-ai" class="stat-value">–</strong></div>
+        </div>
+        <div class="ap-grid">
+          <div class="card form-card">
+            <h2><span data-icon="shield"></span>Sicherheitscheck</h2>
+            <div id="ap-security"></div>
+            <h2 class="ap-sub"><span data-icon="layers"></span>Versionen im Einsatz</h2>
+            <div id="ap-versions"></div>
+          </div>
+          <div class="card form-card">
+            <h2><span data-icon="trend"></span>Letzte 14 Tage</h2>
+            <div id="ap-days" class="ap-days" role="table" aria-label="Verlauf der letzten 14 Tage"></div>
+          </div>
+        </div>
+        <div class="card form-card">
+          <h2><span data-icon="bug"></span>Letzte Abstürze und Fehler</h2>
+          <div id="ap-events" class="ap-events"></div>
+        </div>
+        <div class="card form-card">
+          <h2><span data-icon="device"></span>Geräte</h2>
+          <p class="hint">Suche nach Seriennummer, Modell oder Software-Version. Geräte melden sich bei der Einrichtung selbst an, du kannst sie auch von Hand anlegen. Befehle (Neustart, Software-Update, Zurücksetzen) holt das Gerät beim nächsten Kontakt ab; schicken dürfen sie Lead Developer und die Leitung.</p>
+          <div class="ap-dev-head">
+            <label class="search"><span data-icon="search"></span><input id="ap-dev-search" type="search" placeholder="Seriennummer suchen" aria-label="Seriennummer suchen" autocomplete="off"></label>
+            <form id="ap-dev-add" class="ap-dev-add">
+              <input class="ap-input" id="ap-dev-serial" placeholder="Seriennummer" aria-label="Seriennummer für neues Gerät" autocomplete="off" required>
+              <input class="ap-input" id="ap-dev-model" placeholder="Modell (optional)" aria-label="Modell" autocomplete="off">
+              <button class="btn" type="submit"><span data-icon="add"></span>Gerät anlegen</button>
+            </form>
+          </div>
+          <div id="ap-devices" class="ap-devices"></div>
+        </div>
+      </section>
+
+      <!-- Passwörter: gemeinsamer Tresor fürs Management, Passwort nur einzeln abrufbar und protokolliert -->
+      <section id="view-vault" class="legal" hidden>
+        <div class="card legal-people">
+          <div class="list-head vault-head">
+            <label class="search"><span data-icon="search"></span><input id="pw-search" type="search" placeholder="Zugang suchen" aria-label="Zugang suchen" autocomplete="off"></label>
+            <button id="pw-new" class="btn btn-primary" type="button"><span data-icon="plus"></span>Neu</button>
+          </div>
+          <ul id="pw-list" class="ticket-list" aria-label="Zugänge"></ul>
+        </div>
+        <div id="pw-detail" class="card legal-detail" aria-live="polite"></div>
+      </section>
+
+      <!-- Rechtliches: Verträge und Erklärungen pro Person, nur für LEGAL_IDS -->
+      <section id="view-legal" class="legal" hidden>
+        <div class="card legal-people">
+          <div class="list-head">
+            <label class="search"><span data-icon="search"></span><input id="lg-search" type="search" placeholder="Person suchen" aria-label="Person suchen" autocomplete="off"></label>
+            <div class="tabs legal-filter" role="tablist" aria-label="Filter">
+              <button class="tab" type="button" role="tab" data-filter="all" aria-selected="true">Alle</button>
+              <button class="tab" type="button" role="tab" data-filter="missing">Ohne Verschwiegenheit</button>
+            </div>
+          </div>
+          <ul id="lg-list" class="ticket-list" aria-label="Personen"></ul>
+          <form id="lg-email-form" class="legal-email" novalidate>
+            <label class="field"><span>Kontakt-E-Mail für Impressum, Datenschutz und AGB</span><input id="lg-email" type="email" maxlength="120" autocomplete="off" required></label>
+            <button class="btn" type="submit">Speichern</button>
+          </form>
+        </div>
+        <div id="lg-detail" class="card legal-detail"></div>
+      </section>
+
+      <!-- Nachrichten: als Bot schreiben, Bot-Nachrichten bearbeiten, feste Texte, KI-Handbuch -->
+      <section id="view-messages" class="team-grid" hidden>
+        <div class="team-side">
+          <form id="msg-send-form" class="card form-card" novalidate>
+            <h2><span data-icon="send"></span>Als Bot schreiben</h2>
+            <label class="field"><span>Kanal</span><select id="msg-channel"></select></label>
+            <div class="field"><span>Aussehen</span><div class="up-targets">
+              <label class="check"><input type="radio" name="msg-style" value="card" checked>Karte im Ayvo-Design</label>
+              <label class="check"><input type="radio" name="msg-style" value="plain">Normale Nachricht</label>
+            </div></div>
+            <label class="field"><span>Text <em>Markdown geht, :ayvo_neu: wird zum Emoji, eine Zeile --- trennt Abschnitte</em></span>
+              <textarea id="msg-text" rows="7" maxlength="4000"></textarea></label>
+            <p class="hint">Erwähnt niemanden, auch wenn @ im Text steht.</p>
+            <div class="update-actions"><button id="msg-send" class="btn btn-primary" type="submit"><span data-icon="send"></span>Senden</button></div>
+          </form>
+          <form id="msg-edit-form" class="card form-card" novalidate>
+            <h2><span data-icon="pencil"></span>Nachricht bearbeiten</h2>
+            <label class="field"><span>Link zur Nachricht <em>in Discord: Rechtsklick, Nachrichtenlink kopieren</em></span>
+              <div class="row-input"><input id="msg-link" placeholder="https://discord.com/channels/…" autocomplete="off"><button id="msg-load" class="btn" type="button">Laden</button></div></label>
+            <div id="msg-blocks" class="msg-blocks"></div>
+            <p class="hint">Geht nur bei Nachrichten des Bots. Karten, die der Bot bei /server update neu schreibt (Regeln, Team-Info …), werden dabei wieder überschrieben.</p>
+            <div class="update-actions"><button id="msg-save" class="btn btn-primary" type="submit" hidden><span data-icon="check"></span>Änderung speichern</button></div>
+          </form>
+        </div>
+        <form id="msg-texts-form" class="card form-card" novalidate>
+          <h2><span data-icon="layers"></span>Feste Texte des Bots</h2>
+          <div id="msg-texts"></div>
+          <label class="field"><span>Handbuch der KI im Ticket <em>was hier steht, weiß die KI; leer: Datei vorlagen/handbuch.md</em></span>
+            <textarea id="msg-manual" rows="14" maxlength="20000"></textarea></label>
+          <div class="update-actions"><button id="msg-texts-save" class="btn btn-primary" type="submit"><span data-icon="check"></span>Speichern</button></div>
+        </form>
+      </section>
+
+      <!-- Akten: alle Verwarnungen mit Beweis (wer AutoMod sieht) -->
+      <section id="view-cases" class="cases" hidden>
+        <div class="card list-panel case-panel">
+          <div class="list-head">
+            <label class="search"><span data-icon="search"></span><input id="case-search" type="search" placeholder="Aktennummer, Name, Grund oder Chat" aria-label="Akten durchsuchen" autocomplete="off"></label>
+            <div class="case-filters">
+              <label class="field inline"><span>Vergeben von</span><select id="case-by"></select></label>
+              <label class="check"><input id="case-active" type="checkbox">Nur aktive</label>
+              <span id="case-count" class="muted small"></span>
+            </div>
+          </div>
+          <ul id="case-list" class="ticket-list" aria-label="Akten"></ul>
+        </div>
+        <div id="case-detail" class="card case-detail"></div>
+      </section>
+
+      <!-- Rechte: wer im Panel zusätzlich was darf (Founder und Discord Manager) -->
+      <section id="view-access" class="team-grid" hidden>
+        <div class="card form-card">
+          <h2><span data-icon="users"></span>Freigaben</h2>
+          <p class="hint">Rechte aus Discord-Rollen gelten weiter. Hier gibst du einzelnen Personen zusätzlich Bereiche im Panel frei.</p>
+          <div id="acc-list" class="gw-list"></div>
+        </div>
+        <form id="acc-form" class="card form-card" novalidate>
+          <h2><span data-icon="lock"></span>Zugriff vergeben</h2>
+          <div class="field"><span>Person</span><div id="acc-pick"></div></div>
+          <div class="field"><span>Bereiche</span><div id="acc-areas" class="am-rules"></div></div>
+          <div id="acc-channels-field" class="field" hidden><span>Kanäle für „Als Bot schreiben“ <em id="acc-ch-count"></em></span>
+            <label class="search"><span data-icon="search"></span><input id="acc-ch-search" type="search" placeholder="Kanal suchen" aria-label="Kanal suchen" autocomplete="off"></label>
+            <div id="acc-channels" class="acc-channels"></div></div>
+          <div class="update-actions"><button id="acc-save" class="btn btn-primary" type="submit"><span data-icon="check"></span>Speichern</button></div>
+          <p class="hint">Alle Häkchen weg und speichern nimmt die Freigaben wieder weg.</p>
+        </form>
+      </section>
+
+      <!-- Giveaways: starten, auslosen, stoppen, reroll (Founder, Discord Manager, Management, Social Media Leitung) -->
+      <section id="view-giveaways" class="team-grid" hidden>
+        <form id="gw-form" class="card form-card" novalidate>
+          <h2><span data-icon="gift"></span>Neues Giveaway</h2>
+          <label class="field"><span>Preis</span><input id="gw-prize" maxlength="100" placeholder="z.B. 3 Monate Ayvo Pro" autocomplete="off" required></label>
+          <div class="grid-2 even">
+            <label class="field"><span>Dauer <em>z.B. 30m, 2h, 1d12h</em></span><input id="gw-duration" maxlength="20" value="1d" autocomplete="off" required></label>
+            <label class="field"><span>Gewinner</span><input id="gw-winners" type="number" min="1" max="20" value="1"></label>
+            <label class="field"><span>Mindest-Level <em>0 = alle dürfen mitmachen</em></span><input id="gw-level" type="number" min="0" max="100" value="0"></label>
+          </div>
+          <label class="field"><span>Beschreibung <em>optional</em></span><textarea id="gw-text" maxlength="500" placeholder="Details oder Bedingungen"></textarea></label>
+          <div class="update-actions"><button id="gw-send" class="btn btn-primary" type="submit"><span data-icon="send"></span>In #giveaways starten</button></div>
+        </form>
+        <div class="team-side">
+          <div class="card form-card">
+            <h2><span data-icon="layers"></span>Giveaways</h2>
+            <div id="gw-list" class="gw-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Beta: Bewerbungen annehmen, Warteliste, ablehnen; Plätze; Beta-Meldungen nur zum Lesen (alle Leitungen). Zuständige sehen nur ihre eigenen Bewerbungen -->
+      <section id="view-ai" class="ai" hidden>
+        <div id="ai-log" class="ai-log" aria-live="polite"></div>
+        <form id="ai-form" class="ai-form">
+          <label class="sr-only" for="ai-input">Nachricht an Ayvo AI</label>
+          <textarea id="ai-input" rows="1" maxlength="8000" placeholder="Frag Ayvo AI etwas …" autocomplete="off"></textarea>
+          <label class="sr-only" for="ai-model">Modell</label>
+          <select id="ai-model"><option value="ayvo-auto">Automatisch</option><option value="ayvo-impuls">Impuls (einfach)</option><option value="ayvo-fokus">Fokus (mittel)</option><option value="ayvo-atlas">Atlas (stark)</option><option value="image">Prisma (Bild)</option></select>
+          <button id="ai-send" class="btn btn-primary" type="submit"><span data-icon="send"></span>Senden</button>
+        </form>
+        <p class="muted small"><button id="ai-clear" class="btn" type="button">Neuer Chat</button> Der Verlauf bleibt nur in diesem Fenster. Gib keine Passwörter oder fremden Personendaten ein.</p>
+      </section>
+      <section id="view-beta" hidden>
+        <div class="stats storage-stats">
+          <div class="stat card"><span class="stat-label"><span data-icon="inbox"></span>Offen</span><strong id="bt-offen" class="stat-value chrome">–</strong></div>
+          <div class="stat card"><span class="stat-label"><span data-icon="clock"></span>Warteliste</span><strong id="bt-warteliste" class="stat-value chrome">–</strong></div>
+          <div class="stat card"><span class="stat-label"><span data-icon="gift"></span>Ausgelost</span><strong id="bt-ausgelost" class="stat-value chrome">–</strong></div>
+          <div class="stat card"><span class="stat-label"><span data-icon="check"></span>Angenommen</span><strong id="bt-angenommen" class="stat-value chrome">–</strong></div>
+          <div class="stat card"><span class="stat-label"><span data-icon="x"></span>Abgelehnt</span><strong id="bt-abgelehnt" class="stat-value chrome">–</strong></div>
+        </div>
+        <form id="bt-slots-form" class="card form-card" novalidate hidden>
+          <h2><span data-icon="users"></span>Plätze</h2>
+          <p id="bt-slots-text" class="hint"></p>
+          <div class="bt-slots">
+            <label class="field"><span>Plätze in der Beta <em>0 = unbegrenzt</em></span><input id="bt-slots" type="number" min="0" max="10000" step="1"></label>
+            <button class="btn" type="submit"><span data-icon="check"></span>Speichern</button>
+          </div>
+        </form>
+        <div id="bt-draw" class="card form-card" hidden>
+          <h2><span data-icon="gift"></span>Beta-Tester auslosen</h2>
+          <p id="bt-draw-text" class="hint"></p>
+          <div class="bt-slots">
+            <label class="field"><span>Wie viele Personen?</span><input id="bt-draw-n" type="number" min="1" max="500" step="1" value="5"></label>
+            <div class="field"><span>Zuteilen an <em>optional</em></span><div id="bt-draw-lead"></div></div>
+            <button id="bt-draw-btn" class="btn btn-primary" type="button"><span data-icon="gift"></span>Auslosen</button>
+          </div>
+          <p class="hint">Gelost wird zufällig aus den offenen Bewerbungen und der Warteliste. Wer gewinnt, bekommt eine Direktnachricht mit dem Link zur Geheimhaltungsvereinbarung. Freigeschaltet (Rolle Beta-Tester, Demo-Zugang) wird erst, wenn sie bestätigt ist. Wählst du ein Teammitglied, betreut es alle Gezogenen und bekommt Bescheid.</p>
+        </div>
+        <div id="demo-access" class="card form-card" hidden>
+          <h2><span data-icon="key"></span>Demo-Zugang</h2>
+          <p class="hint">Wer die Ayvo-Demo ausprobieren darf. Beta-Tester sind automatisch freigeschaltet, dazu kannst du einzelne Personen freischalten. Sperren macht den Code sofort ungültig. Zurücksetzen löscht den Code, danach kann die Person einen neuen holen.</p>
+          <label class="check"><input id="da-open" type="checkbox">Für alle Mitglieder öffnen <em class="muted small">sonst nur Beta-Tester und von Hand Freigeschaltete</em></label>
+          <p id="da-count" class="hint"></p>
+          <div class="dev-toolbar"><label class="search"><span data-icon="search"></span><input id="da-search" type="search" placeholder="Person freischalten: Name suchen" aria-label="Person für die Demo freischalten" autocomplete="off"></label></div>
+          <div id="da-results" class="da-list"></div>
+          <div id="da-list" class="da-list"></div>
+        </div>
+        <div class="card form-card">
+          <h2><span data-icon="flask"></span>Bewerbungen</h2>
+          <p id="bt-list-hint" class="hint"></p>
+          <div class="dev-toolbar">
+            <label class="search"><span data-icon="search"></span><input id="bt-search" type="search" placeholder="Name oder Angaben" aria-label="Beta-Bewerbungen durchsuchen" autocomplete="off"></label>
+            <select id="bt-who" aria-label="Nach Zuständigen filtern" hidden></select>
+            <div id="bt-tabs" class="tabs" role="tablist" aria-label="Status"></div>
+          </div>
+          <div id="bt-list" class="beta-list"></div>
+        </div>
+        <div id="bt-reports-card" class="card form-card" hidden>
+          <h2><span data-icon="bug"></span>Beta-Meldungen</h2>
+          <p class="hint">Fehler und Ideen aus dem Beta-Portal. Bearbeitet werden sie unter Entwicklung, Beta-Feedback.</p>
+          <div id="bt-report-chips" class="dev-chips"></div>
+          <div id="bt-reports" class="bt-reports"></div>
+        </div>
+      </section>
+
+      <!-- AutoMod: Regeln, eigene Wörter (Server verwalten), Verwarnungen (Mitglieder moderieren) -->
+      <section id="view-automod" class="team-grid" hidden>
+        <div class="team-side">
+          <div class="card form-card">
+            <h2><span data-icon="shield"></span>Regeln</h2>
+            <p class="hint">Jeder Block durch eine dieser Regeln ist eine Verwarnung. Das Team ist ausgenommen.</p>
+            <div id="am-rules" class="am-rules"></div>
+          </div>
+          <form id="am-form" class="card form-card" novalidate>
+            <h2><span data-icon="lock"></span>Gesperrte Wörter</h2>
+            <label class="field"><span>Ein Wort pro Zeile <em>*wort* sperrt es auch innerhalb anderer Wörter</em></span>
+              <textarea id="am-words" rows="8" placeholder="z.B. ein Schimpfwort pro Zeile"></textarea></label>
+            <div class="update-actions"><button id="am-save" class="btn btn-primary" type="submit"><span data-icon="check"></span>Speichern</button></div>
+          </form>
+        </div>
+        <div class="team-side">
+        <form id="raid-form" class="card form-card" novalidate>
+          <h2><span data-icon="users"></span>Anti-Raid</h2>
+          <div id="raid-status" class="raid-status" hidden></div>
+          <p class="hint">Kommen sehr viele Leute auf einmal, schaltet der Bot den Raid-Modus an: Meldung in #team-moderation, neue Konten werden gekickt, auf Wunsch werden Einladungen pausiert. Nach 30 Minuten endet er von selbst.</p>
+          <label class="check"><input id="raid-on" type="checkbox">Anti-Raid an</label>
+          <div class="grid-2 even">
+            <label class="field"><span>Beitritte</span><input id="raid-joins" type="number" min="3" max="100"></label>
+            <label class="field"><span>in Sekunden</span><input id="raid-seconds" type="number" min="10" max="600"></label>
+            <label class="field"><span>Konto jünger als <em>Tage, 0 = niemand kicken</em></span><input id="raid-age" type="number" min="0" max="90"></label>
+          </div>
+          <label class="check"><input id="raid-pause" type="checkbox">Einladungen im Raid-Modus pausieren</label>
+          <div class="update-actions"><button id="raid-save" class="btn btn-primary" type="submit"><span data-icon="check"></span>Speichern</button></div>
+        </form>
+        <form id="spam-form" class="card form-card" novalidate>
+          <h2><span data-icon="bell"></span>Anti-Spam</h2>
+          <p class="hint">Flutet jemand einen Kanal oder schickt dieselbe Nachricht mehrmals, löscht der Bot die Nachrichten und verwarnt. Das Team, Tickets und #zählen sind ausgenommen. Alle Verwarnungen stehen unter Akten.</p>
+          <label class="check"><input id="spam-on" type="checkbox">Anti-Spam an</label>
+          <div class="grid-2 even">
+            <label class="field"><span>Nachrichten</span><input id="spam-messages" type="number" min="3" max="30"></label>
+            <label class="field"><span>in Sekunden</span><input id="spam-seconds" type="number" min="3" max="60"></label>
+            <label class="field"><span>Gleiche Nachricht <em>wie oft, in 30 Sekunden</em></span><input id="spam-repeats" type="number" min="2" max="10"></label>
+          </div>
+          <div class="update-actions"><button id="spam-save" class="btn btn-primary" type="submit"><span data-icon="check"></span>Speichern</button></div>
+        </form>
+        </div>
+      </section>
+
+      <section id="view-apps" hidden>
+        <!-- Hierher schiebt app.js die Ticket-Ansicht, gefiltert auf Bewerbungs-Tickets -->
+        <div id="apps-slot"></div>
+        <h2 id="apps-online-head" class="section-head"><span data-icon="idcard"></span>Online-Bewerbungen</h2>
+        <div id="apps-list" class="apps-list"></div>
+      </section>
+      <section id="view-dev" class="drive dev" hidden>
+        <aside class="drive-side card">
+          <nav id="dev-nav" class="drive-nav" aria-label="Entwicklung">
+            <button class="tab" type="button" data-mode="dash" aria-current="page"><span data-icon="layers"></span>Dashboard</button>
+            <button class="tab" type="button" data-mode="tasks"><span data-icon="inbox"></span>Aufgaben</button>
+            <button class="tab" type="button" data-mode="mine"><span data-icon="claim"></span>Meine Aufgaben</button>
+            <button class="tab" type="button" data-mode="calendar"><span data-icon="clock"></span>Kalender</button>
+            <button class="tab" type="button" data-mode="team"><span data-icon="users"></span>Team</button>
+            <button class="tab" type="button" data-mode="beta"><span data-icon="bug"></span>Beta-Feedback<span id="dev-beta-count" class="tab-count"></span></button>
+          </nav>
+          <button id="dev-new" class="btn btn-primary" type="button" hidden><span data-icon="plus"></span>Neue Aufgabe</button>
+        </aside>
+        <div class="dev-main">
+          <!-- Dashboard -->
+          <div id="dev-dash" class="dev-pane">
+            <div class="dev-hello">
+              <div><h2 id="dev-greet"></h2><p id="dev-date" class="muted"></p></div>
+              <div id="dev-chips" class="dev-chips"></div>
+            </div>
+            <div class="dev-cards">
+              <div class="card dev-card"><h3 class="dev-label">Gesamtfortschritt</h3><div id="dev-ring" class="dev-ring"></div></div>
+              <div class="card dev-card"><h3 class="dev-label">Nach Priorität</h3><div id="dev-prio" class="dev-bars"></div></div>
+              <div class="card dev-card"><h3 class="dev-label">Team-Auslastung</h3><div id="dev-load" class="dev-load"></div></div>
+              <div class="card dev-card"><h3 class="dev-label">Überfällig</h3><div id="dev-overdue" class="dev-overdue"></div></div>
+            </div>
+            <div class="dev-cards two">
+              <div class="card dev-card"><h3 class="dev-label">Neueste Version</h3><div id="dev-latest"></div></div>
+              <div class="card dev-card"><h3 class="dev-label">Nächste Termine</h3><div id="dev-events" class="dev-overdue"></div></div>
+            </div>
+          </div>
+          <!-- Aufgaben und Meine Aufgaben: dieselbe Tabelle -->
+          <div id="dev-tasks" class="dev-pane" hidden>
+            <div class="dev-toolbar">
+              <label class="search"><span data-icon="search"></span><input id="dev-search" type="search" placeholder="Aufgaben durchsuchen" aria-label="Aufgaben durchsuchen" autocomplete="off"></label>
+              <select id="dev-f-prio" aria-label="Priorität"><option value="">Alle Prioritäten</option></select>
+              <span id="dev-f-who"></span>
+            </div>
+            <div id="dev-tabs" class="dev-tabs" role="tablist"></div>
+            <div class="card dev-table">
+              <div class="dev-row dev-thead" role="row"><span>Aufgabe</span><span>Status</span><span>Priorität</span><span>Zugewiesen</span><span>Fällig</span><span></span></div>
+              <div id="dev-list" role="table" aria-label="Aufgaben"></div>
+            </div>
+          </div>
+          <!-- Kalender: Fälligkeiten und Discord-Events -->
+          <div id="dev-cal" class="dev-pane" hidden>
+            <div class="dev-toolbar">
+              <button id="cal-prev" class="btn" type="button" aria-label="Voriger Monat"><span data-icon="back"></span></button>
+              <h2 id="cal-title" class="cal-title"></h2>
+              <button id="cal-next" class="btn" type="button" aria-label="Nächster Monat"><span data-icon="next"></span></button>
+              <button id="cal-today" class="btn" type="button">Heute</button>
+            </div>
+            <div class="card cal">
+              <div class="cal-head"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
+              <div id="cal-grid" class="cal-grid"></div>
+            </div>
+            <div id="cal-day" class="card dev-card"><p class="muted small">Wähle einen Tag, um die Details zu sehen.</p></div>
+          </div>
+          <!-- Team -->
+          <!-- Beta-Feedback aus dem Beta-Portal -->
+          <div id="dev-beta" class="dev-pane" hidden>
+            <div class="dev-toolbar">
+              <label class="search"><span data-icon="search"></span><input id="dev-beta-search" type="search" placeholder="Nummer, Titel, Tester oder Text" aria-label="Beta-Feedback durchsuchen" autocomplete="off"></label>
+              <div id="dev-beta-tabs" class="tabs" role="tablist" aria-label="Status"></div>
+            </div>
+            <div id="dev-beta-list" class="beta-list"></div>
+          </div>
+          <div id="dev-team" class="dev-pane" hidden>
+            <div class="dev-toolbar">
+              <label class="search"><span data-icon="search"></span><input id="dev-team-search" type="search" placeholder="Name, @tag oder Rolle" aria-label="Entwickler-Team durchsuchen" autocomplete="off"></label>
+              <label class="field inline"><select id="dev-team-role" aria-label="Nach Rolle filtern"><option value="">Alle Rollen</option><option value="devLead">Lead Developer</option><option value="developer">Developer</option><option value="devTrial">Dev-Trainee</option></select></label>
+              <label class="field inline"><select id="dev-team-sort" aria-label="Sortieren"><option value="load">Meiste Aufgaben zuerst</option><option value="free">Freieste zuerst</option><option value="name">Nach Name</option></select></label>
+              <span id="dev-team-count" class="muted small"></span>
+            </div>
+            <div id="dev-people" class="card dev-ttable" role="table" aria-label="Entwickler-Team"></div>
+          </div>
+        </div>
+        <dialog id="task-view" class="drive-dialog task-dialog" aria-labelledby="tv-title">
+          <div class="form-card task-view">
+            <div class="tv-head"><h2 id="tv-title"></h2><button id="tv-close" class="icon-btn" type="button" aria-label="Schließen"><span data-icon="x"></span></button></div>
+            <div id="tv-meta" class="tv-meta"></div>
+            <div id="tv-body" class="tv-body"></div>
+            <div id="tv-actions" class="update-actions"></div>
+          </div>
+        </dialog>
+        <dialog id="task-dialog" class="drive-dialog task-dialog">
+          <form id="dev-form" method="dialog" class="form-card" novalidate>
+            <h2 id="dev-form-title">Neue Aufgabe</h2>
+            <label class="field"><span>Titel</span><input id="dev-title" maxlength="100" placeholder="z.B. Wetter-Kachel für das Display" autocomplete="off"></label>
+            <div class="grid-3">
+              <label class="field"><span>Priorität</span><select id="dev-prio-in"></select></label>
+              <label class="field"><span>Fällig <em>optional</em></span><input id="dev-due" type="date"></label>
+              <label class="field"><span>Bereich <em>optional</em></span><select id="dev-area"></select></label>
+            </div>
+            <label class="field"><span>Beschreibung <em>optional</em></span><textarea id="dev-text" rows="3" maxlength="1000" placeholder="Was genau, Links, Hinweise"></textarea></label>
+            <div class="field"><span>Unterpunkte <em>optional</em></span><div id="dev-checks" class="dev-checks"></div>
+              <button id="dev-check-add" class="btn btn-sm" type="button"><span data-icon="plus"></span>Unterpunkt</button></div>
+            <div class="field" id="dev-assign-field"><span>Zuständig <em>optional, mehrere möglich</em></span><div id="dev-assign" class="dev-assign"></div></div>
+            <label class="check" id="dev-ping-field"><input id="dev-ping" type="checkbox">Entwicklung in #team-news pingen</label>
+            <div class="update-actions"><button id="dev-cancel" class="btn" type="button">Abbrechen</button><button id="dev-send" class="btn btn-primary" type="submit"><span data-icon="check"></span>Speichern</button></div>
+          </form>
+        </dialog>
+      </section>
+    </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

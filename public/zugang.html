@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo-Zugang · Ayvo</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0d0e12">
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/landing.css">
+  <link rel="stylesheet" href="/glass.css">
+  <script src="/landing.js" defer></script>
+  <script src="/zugang.js" defer></script>
+</head>
+<body class="landing">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Ayvo Startseite"><img src="/logo.png" alt=""><span class="wordmark chrome">AYVO</span></a>
+  </header>
+
+  <main class="zg">
+    <h1>Hol dir deinen <span class="chrome">Zugangscode.</span></h1>
+    <p class="zg-lead">Die Ayvo-Demo ist nur mit einem persönlichen Code offen. Melde dich mit Discord an, dann bekommst du deinen.</p>
+
+    <section id="zg-login" class="zg-card card" hidden>
+      <p id="zg-err" class="alert" role="alert" hidden></p>
+      <a class="btn btn-primary btn-xl" href="/auth/login?ziel=demo"><span data-icon="login"></span>Mit Discord anmelden</a>
+      <p class="muted small">Du musst auf dem Ayvo-Discord-Server sein. Jede Person bekommt genau einen Code.</p>
+    </section>
+
+    <section id="zg-locked" class="zg-card card" hidden>
+      <p class="zg-hi"><strong>Noch nicht freigeschaltet</strong></p>
+      <p id="zg-locked-text" class="muted"></p>
+      <a id="zg-nda" class="btn btn-primary btn-xl" href="/nda" hidden>Zur Geheimhaltungsvereinbarung</a>
+      <a class="btn btn-xl" href="/mitmachen">Zur Startseite</a>
+    </section>
+
+    <section id="zg-get" class="zg-card card" hidden>
+      <p class="zg-hi">Hallo <strong id="zg-name"></strong></p>
+      <button id="zg-btn" class="btn btn-primary btn-xl" type="button">Meinen Code holen</button>
+      <p id="zg-msg" class="wait-msg" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="zg-code" class="zg-card card" hidden>
+      <p class="zg-hi">Dein Code</p>
+      <output id="zg-out" class="zg-out" aria-live="polite"></output>
+      <div class="zg-actions">
+        <button id="zg-copy" class="btn btn-xl" type="button">Kopieren</button>
+        <a id="zg-open" class="btn btn-primary btn-xl" href="#" hidden>Demo öffnen</a>
+      </div>
+      <p class="muted small">Der Code gehört nur dir. Gib ihn bitte nicht weiter. Du kannst ihn hier jederzeit wieder ansehen, wenn du dich anmeldest.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="brand"><img src="/logo.png" alt=""><span class="wordmark chrome">AYVO</span></div>
+    <nav class="footer-links" aria-label="Weitere Seiten">
+      <a href="/impressum">Impressum</a>
+      <a href="/datenschutz">Datenschutz</a>
+      <a href="/agb">AGB</a>
+    </nav>
+    <p class="muted small">© <span id="year">2026</span> Ayvo</p>
+  </footer>
+</body>
+</html>

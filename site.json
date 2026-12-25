@@ -1,0 +1,57 @@
+{
+  "name": "team.ayvo-home.eu",
+  "files": {
+    "/": "index.html",
+    "/panel": "index.html",
+    "/panel/team": "index.html",
+    "/panel/teamdaten": "index.html",
+    "/panel/updates": "index.html",
+    "/panel/entwicklung": "index.html",
+    "/panel/bewerbungen": "index.html",
+    "/panel/giveaways": "index.html",
+    "/panel/automod": "index.html",
+    "/panel/rechte": "index.html",
+    "/panel/akten": "index.html",
+    "/panel/nachrichten": "index.html",
+    "/panel/drive": "index.html",
+    "/panel/speicher": "index.html",
+    "/panel/rechtliches": "index.html",
+    "/panel/app": "index.html",
+    "/panel/beta": "index.html",
+    "/panel/ai": "index.html",
+    "/bewerben": "apply.html",
+    "/teamdaten": "teamdata.html",
+    "/erste-schritte": "erste-schritte.html",
+    "/zugang": "zugang.html",
+    "/nda": "nda.html",
+    "/favicon.png": "assets/ayvo.png",
+    "/app.css": "app.css",
+    "/landing.css": "landing.css",
+    "/glass.css": "glass.css",
+    "/landing.js": "landing.js",
+    "/nda.js": "nda.js",
+    "/logo.png": "assets/mark.png",
+    "/figtree.woff2": "assets/figtree.woff2",
+    "/ayvo-standard.woff2": "assets/ayvo-standard.woff2",
+    "/zugang.js": "zugang.js",
+    "/cookie.js": "cookie.js",
+    "/cookie.css": "cookie.css",
+    "/teamdata.js": "teamdata.js",
+    "/team.png": "assets/team.png",
+    "/apply.js": "apply.js",
+    "/bewerbung.png": "assets/bewerbung.png",
+    "/apple-touch-icon.png": "assets/apple-touch-icon.png",
+    "/app.js": "app.js",
+    "/notify.js": "notify.js"
+  },
+  "patterns": [
+    [
+      "^/panel/akten/\\d{1,7}$",
+      "/"
+    ],
+    [
+      "^/ticket/\\d{1,7}$",
+      "/"
+    ]
+  ]
+}

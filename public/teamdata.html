@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Teamdaten · Ayvo</title>
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/teamdata.js" defer></script>
+</head>
+<body>
+
+  <!-- Anmeldung -->
+  <main id="login" class="login" hidden>
+    <div class="login-card">
+      <img class="login-mark" src="/logo.png" alt="">
+      <h1 class="wordmark chrome">AYVO</h1>
+      <p class="eyebrow">Teamdaten</p>
+      <p id="login-error" class="alert" role="alert" hidden></p>
+      <p class="lead">Halte deine Angaben fürs Ayvo Team aktuell. Melde dich mit Discord an, um sie zu prüfen.</p>
+      <a class="btn btn-primary btn-lg" href="/auth/login?ziel=teamdaten"><span data-icon="login"></span>Mit Discord anmelden</a>
+      <p class="fine">Nur für Mitglieder des Ayvo Teams.<br>Wir lesen nur deinen Discord-Namen, keine Nachrichten.<br><a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a> · <a href="/agb">AGB</a></p>
+    </div>
+  </main>
+
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <img src="/logo.png" alt="">
+        <span class="wordmark chrome">AYVO</span>
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="brand-label">Teamdaten</span>
+      </div>
+      <div class="me">
+        <img id="me-avatar" class="avatar" alt="">
+        <div class="me-text"><strong id="me-name"></strong><span id="me-tag"></span></div>
+        <button id="logout" class="icon-btn" type="button" aria-label="Abmelden" title="Abmelden"><span data-icon="logout"></span></button>
+      </div>
+    </header>
+
+    <main class="apply-wrap">
+      <div class="card apply-card">
+        <img class="apply-banner" src="/team.png" alt="Ayvo Team: Die Menschen hinter Ayvo">
+
+        <form id="form" class="apply-form" novalidate hidden>
+          <div class="apply-intro">
+            <h1>Deine Teamdaten</h1>
+            <p id="intro" class="muted">Prüfe deine Angaben und speichere sie. So bleibt unsere Teamliste aktuell.</p>
+          </div>
+
+          <div class="grid-2 even">
+            <label class="field"><span>Discord-Name <em>automatisch</em></span>
+              <input id="f-discord" readonly>
+            </label>
+            <label class="field"><span>Team-Rolle <em>automatisch</em></span>
+              <input id="f-role" readonly>
+            </label>
+          </div>
+
+          <div class="grid-2 even">
+            <label class="field"><span>Vorname</span>
+              <input id="f-first" maxlength="40" autocomplete="given-name" required>
+            </label>
+            <label class="field"><span>Nachname <em>optional</em></span>
+              <input id="f-last" maxlength="60" autocomplete="family-name">
+            </label>
+          </div>
+
+          <div class="grid-2 even">
+            <label class="field"><span>Alter</span>
+              <input id="f-age" type="number" min="13" max="99" inputmode="numeric" required>
+            </label>
+            <label class="field"><span>Sprachen <em>optional</em></span>
+              <input id="f-languages" maxlength="100" placeholder="z.B. Deutsch, Englisch">
+            </label>
+          </div>
+
+          <label class="field"><span>Wann bist du fürs Team da?</span>
+            <input id="f-availability" maxlength="120" placeholder="z.B. 8 bis 10 Stunden pro Woche, vor allem abends" required>
+          </label>
+
+          <label class="check consent"><input id="f-consent" type="checkbox" required>
+            <span>Ich bin einverstanden, dass diese Angaben für die Organisation des Ayvo Teams gespeichert werden. Sie sehen nur Founder, Discord Manager und Management. Verlasse ich das Team, werden sie gelöscht.</span></label>
+
+          <p id="form-error" class="alert" role="alert" hidden></p>
+          <div class="apply-actions">
+            <button id="submit" class="btn btn-primary btn-lg" type="submit"><span data-icon="check"></span>Angaben speichern</button>
+          </div>
+        </form>
+
+        <div id="state" class="apply-state" hidden>
+          <div class="empty-icon"><span id="state-icon"></span></div>
+          <h1 id="state-title"></h1>
+          <p id="state-text" class="muted"></p>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

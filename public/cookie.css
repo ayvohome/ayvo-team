@@ -1,0 +1,49 @@
+/* Cookie-Hinweis: unten, ruhig, hinter dem Inhalt der Seite nicht im Weg */
+.ck {
+  position: fixed; z-index: 60; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0;
+  width: min(640px, calc(100% - 32px)); display: flex; align-items: center; gap: 16px; padding: 14px 14px 14px 20px;
+  background: #22242b; border-radius: 24px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  color: #d6d7dc; font: 13.5px/1.5 "Figtree", "Segoe UI", system-ui, sans-serif;
+  animation: ck-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.6s both; transition: opacity 0.25s, transform 0.25s;
+}
+.ck.out { opacity: 0; transform: translateY(8px); }
+.ck-text { margin: 0; flex: 1; color: #9d9fa9; }
+.ck-text strong { color: #ffffff; font-weight: 600; }
+.ck-text a { color: #d6d7dc; }
+.ck-btn {
+  flex: none; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; cursor: pointer;
+  background: #ffffff; color: #0d0e12; font: 700 14px "Figtree", system-ui, sans-serif;
+}
+.ck-btn:hover { filter: brightness(1.07); }
+.ck-btn:focus-visible, .ck-text a:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+@keyframes ck-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (max-width: 520px) { .ck { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px; } }
+@media (prefers-reduced-motion: reduce) { .ck { animation: none; transition: none; } }
+
+/* Hilfe-Ecke unten links */
+.hh { position: fixed; z-index: 55; left: max(16px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 4px;
+  padding: 6px; border-radius: 999px; background: #22242b; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45); font: 13.5px/1.3 "Figtree", "Segoe UI", system-ui, sans-serif;
+  animation: hh-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) 1.2s both; }
+.hh-link { display: flex; align-items: center; gap: 12px; padding-right: 12px; color: #ffffff; text-decoration: none; border-radius: 999px; min-height: 44px; }
+.hh-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #a58ef5; color: #0d0e12; flex: none; }
+.hh-text { display: grid; }
+.hh-text strong { font-weight: 700; font-size: 14px; }
+.hh-text small { color: #9d9fa9; font-size: 12.5px; }
+.hh-link:hover .hh-ico { filter: brightness(1.06); }
+.hh-x { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: #9d9fa9; cursor: pointer; }
+.hh-x:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.hh-link:focus-visible, .hh-x:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+@keyframes hh-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+/* Handy: nur das Symbol, damit nichts verdeckt wird */
+@media (max-width: 640px) { .hh { padding: 0; background: transparent; box-shadow: none; } .hh-text, .hh-x { display: none; } .hh-link { padding: 0; } .hh-ico { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); } }
+/* Unter dem letzten Inhalt bleibt Platz für die schwebenden Knöpfe */
+@media (max-width: 1320px) { body .footer, body .foot { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); } }
+/* Im Shop steht unten die Kaufleiste: dort steht die Hilfe am Seitenende statt zu schweben */
+@media (max-width: 960px) {
+  .shop .hh { position: static; width: max-content; margin: 0 auto calc(28px + env(safe-area-inset-bottom, 0px)); padding: 6px; background: #22242b; }
+  .shop .hh .hh-text { display: grid; } .shop .hh .hh-link { padding-right: 18px; } .shop .hh .hh-ico { box-shadow: none; }
+  body.shop .foot { padding-bottom: 24px; }
+}
+/* Der Cookie-Hinweis hat Vorrang: die Hilfe rückt darüber */
+@media (max-width: 1320px) { body.has-ck .hh { bottom: 116px; } }
+@media (prefers-reduced-motion: reduce) { .hh { animation: none; } }

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Bewerbung · Ayvo</title>
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/apply.js" defer></script>
+  <script src="/cookie.js" defer></script>
+</head>
+<body>
+
+  <!-- Anmeldung -->
+  <main id="login" class="login" hidden>
+    <div class="login-card">
+      <img class="login-mark" src="/logo.png" alt="">
+      <h1 class="wordmark chrome">AYVO</h1>
+      <p class="eyebrow">Bewerbung</p>
+      <p id="login-error" class="alert" role="alert" hidden></p>
+      <p class="lead">Du möchtest Teil des Ayvo Teams werden? Melde dich mit Discord an, damit wir dich nach deiner Bewerbung erreichen können.</p>
+      <a class="btn btn-primary btn-lg" href="/auth/login?ziel=bewerben"><span data-icon="login"></span>Mit Discord anmelden</a>
+      <p class="fine">Du musst Mitglied des Ayvo-Discord-Servers sein.<br>Wir lesen nur deinen Discord-Namen, keine Nachrichten.<br><a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a> · <a href="/agb">AGB</a></p>
+    </div>
+  </main>
+
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <img src="/logo.png" alt="">
+        <span class="wordmark chrome">AYVO</span>
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="brand-label">Bewerbung</span>
+      </div>
+      <div class="me">
+        <img id="me-avatar" class="avatar" alt="">
+        <div class="me-text"><strong id="me-name"></strong><span id="me-tag"></span></div>
+        <button id="logout" class="icon-btn" type="button" aria-label="Abmelden" title="Abmelden"><span data-icon="logout"></span></button>
+      </div>
+    </header>
+
+    <main class="apply-wrap">
+      <div class="card apply-card">
+        <img class="apply-banner" src="/bewerbung.png" alt="Ayvo Bewerbung: Werde Teil des Ayvo Teams">
+
+        <!-- Formular -->
+        <form id="form" class="apply-form" novalidate hidden>
+          <div class="apply-intro">
+            <h1>Bewerbung für das Ayvo Team</h1>
+            <p class="muted">Erzähl uns von dir. Aus deinen Angaben entsteht eine Bewerbung als PDF, die unser Team-Management prüft. Die Antwort bekommst du über Discord.</p>
+          </div>
+
+          <div class="grid-2">
+            <label class="field"><span>Wie heißt du?</span>
+              <input id="f-name" name="name" maxlength="60" autocomplete="given-name" required>
+            </label>
+            <label class="field"><span>Alter</span>
+              <input id="f-age" name="age" type="number" min="13" max="99" inputmode="numeric" required>
+            </label>
+          </div>
+
+          <fieldset class="field">
+            <legend>Position</legend>
+            <div id="positions" class="choice"></div>
+          </fieldset>
+
+          <div id="dev-fields" hidden>
+            <label class="field"><span>GitHub-Profil</span>
+              <input id="f-github" name="github" maxlength="100" autocomplete="url" placeholder="https://github.com/deinname oder nur deinname">
+            </label>
+            <fieldset class="field">
+              <legend>Programmierst du mit KI (Vibe Coding)?</legend>
+              <div id="vibe" class="choice"></div>
+            </fieldset>
+          </div>
+
+          <label class="field"><span>Wie viel Zeit hast du?</span>
+            <input id="f-hours" name="hours" maxlength="120" placeholder="z.B. 8 bis 10 Stunden pro Woche, vor allem abends" required>
+          </label>
+
+          <label class="field"><span>Über dich</span>
+            <textarea id="f-about" name="about" rows="4" minlength="30" maxlength="1500" placeholder="Wer bist du, was machst du, was begeistert dich an Smart Home?" required></textarea>
+            <small class="count" data-for="f-about"></small>
+          </label>
+
+          <label class="field"><span>Erfahrung <em>optional</em></span>
+            <textarea id="f-experience" name="experience" rows="4" maxlength="1500" placeholder="Hast du schon in einem Team, im Support, in der Moderation oder als Entwickler gearbeitet?"></textarea>
+            <small class="count" data-for="f-experience"></small>
+          </label>
+
+          <label class="field"><span>Warum Ayvo?</span>
+            <textarea id="f-motivation" name="motivation" rows="4" minlength="30" maxlength="1500" placeholder="Was möchtest du bei uns bewirken, und warum passt du zu uns?" required></textarea>
+            <small class="count" data-for="f-motivation"></small>
+          </label>
+
+          <label class="check consent"><input id="f-consent" type="checkbox" required>
+            <span>Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Bewerbung als PDF an das Ayvo Team übermittelt und dort gespeichert werden.</span></label>
+
+          <p id="form-error" class="alert" role="alert" hidden></p>
+          <div class="apply-actions">
+            <button id="submit" class="btn btn-primary btn-lg" type="submit"><span data-icon="send"></span>Bewerbung absenden</button>
+          </div>
+        </form>
+
+        <!-- Hinweise statt Formular: abgeschickt, Wartezeit, geschlossen -->
+        <div id="state" class="apply-state" hidden>
+          <div class="empty-icon"><span id="state-icon"></span></div>
+          <h1 id="state-title"></h1>
+          <p id="state-text" class="muted"></p>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

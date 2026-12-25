@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beta · Geheimhaltung · Ayvo</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0d0e12">
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/landing.css">
+  <link rel="stylesheet" href="/glass.css">
+  <script src="/landing.js" defer></script>
+  <script src="/nda.js" defer></script>
+</head>
+<body class="landing">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Ayvo Startseite"><img src="/logo.png" alt=""><span class="wordmark chrome">AYVO</span></a>
+  </header>
+
+  <main class="zg nda">
+    <h1>Geheimhaltung <span class="chrome">für die Beta.</span></h1>
+    <p class="zg-lead">Bevor du die Ayvo-Beta bekommst, bestätige bitte diese Vereinbarung. Sie schützt alles, was du siehst, bis wir es veröffentlichen.</p>
+
+    <section id="nd-login" class="zg-card card" hidden>
+      <p id="nd-err" class="alert" role="alert" hidden></p>
+      <a class="btn btn-primary btn-xl" href="/auth/login?ziel=nda"><span data-icon="login"></span>Mit Discord anmelden</a>
+    </section>
+
+    <section id="nd-locked" class="zg-card card" hidden>
+      <p class="zg-hi"><strong>Keine Einladung</strong></p>
+      <p id="nd-locked-text" class="muted"></p>
+      <a class="btn btn-xl" href="/mitmachen">Zur Startseite</a>
+    </section>
+
+    <section id="nd-form" class="zg-card card" hidden>
+      <p class="zg-hi">Hallo <strong id="nd-name"></strong>, lies bitte alles durch.</p>
+      <div id="nd-text" class="nda-text" tabindex="0" role="region" aria-label="Text der Geheimhaltungsvereinbarung"></div>
+      <label class="sp-f">Dein vollständiger Name<input id="nd-full" type="text" autocomplete="name" maxlength="80" placeholder="Vor- und Nachname"></label>
+      <label class="wait-check"><input id="nd-18" type="checkbox"><span>Ich bin mindestens 18 Jahre alt.</span></label>
+      <label class="wait-check"><input id="nd-agree" type="checkbox"><span>Ich habe die Vereinbarung gelesen und stimme ihr zu. Ich weiß, dass ich nichts aus der Beta weitergeben darf.</span></label>
+      <p id="nd-msg" class="wait-msg" role="status" aria-live="polite"></p>
+      <button id="nd-btn" class="btn btn-primary btn-xl" type="button">Verbindlich zustimmen</button>
+    </section>
+
+    <section id="nd-done" class="zg-card card" hidden>
+      <p class="zg-hi"><strong>Danke, das ist gespeichert.</strong></p>
+      <p id="nd-done-text" class="muted"></p>
+      <div class="zg-actions">
+        <a id="nd-zugang" class="btn btn-primary btn-xl" href="/zugang">Demo-Zugangscode holen</a>
+        <a class="btn btn-xl" href="/api/nda/pdf">Als PDF speichern</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="brand"><img src="/logo.png" alt=""><span class="wordmark chrome">AYVO</span></div>
+    <nav class="footer-links" aria-label="Weitere Seiten">
+      <a href="/impressum">Impressum</a>
+      <a href="/datenschutz">Datenschutz</a>
+      <a href="/agb">AGB</a>
+    </nav>
+    <p class="muted small">© <span id="year">2026</span> Ayvo</p>
+  </footer>
+</body>
+</html>

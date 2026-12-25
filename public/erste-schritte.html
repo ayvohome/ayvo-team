@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Erste Schritte im Ayvo Team: was du in der ersten Woche erledigst, wo du was findest und wie Tickets laufen.">
+  <title>Erste Schritte im Team · Ayvo</title>
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/landing.css">
+  <link rel="stylesheet" href="/glass.css">
+  <script src="/landing.js" defer></script>
+  <script src="/cookie.js" defer></script>
+</head>
+<body class="landing">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Zum Team-Panel"><img src="/logo.png" alt=""><span class="wordmark chrome">AYVO</span></a>
+    <a class="btn" href="/"><span data-icon="login"></span>Team-Panel</a>
+  </header>
+
+  <main class="cmd-page legal-page start-page">
+    <h1>Erste Schritte im Team</h1>
+    <p class="section-lead">Willkommen bei Ayvo. Diese Seite erklärt in zehn Minuten, was du in der ersten Woche erledigst, wo du was findest und wie ein Ticket abläuft. Alles Weitere zu deiner Rolle erklärt dir deine Leitung.</p>
+
+    <nav class="legal-toc" aria-label="Inhalt">
+      <a href="#woche">Deine erste Woche</a><a href="#werkzeuge">Deine Werkzeuge</a><a href="#kanaele">Wo du was findest</a>
+      <a href="#tickets">Ein Ticket bearbeiten</a><a href="#rollen">Nach Rolle</a><a href="#regeln">Was immer gilt</a><a href="#hilfe">Wenn du nicht weiterweißt</a>
+    </nav>
+
+    <section class="cmd-group" id="woche">
+      <h2>1. Deine erste Woche</h2>
+      <ol class="start-steps">
+        <li><strong>Teamdaten prüfen.</strong> Unter <a href="/teamdaten">Teamdaten</a> Vorname, Alter und wann du da bist bestätigen. Dein Vorname wird danach dein Name auf dem Server.</li>
+        <li><strong>#team-info und #team-liste lesen.</strong> Dort steht, wer wofür zuständig ist und wie die Abläufe sind.</li>
+        <li><strong>Im Team-Panel anmelden.</strong> Auf <a href="/">team.ayvo-home.eu</a> mit „Mit Discord anmelden“. Du siehst nur die Bereiche, die zu deiner Rolle gehören.</li>
+        <li><strong>Optional: AYVO für Windows installieren.</strong> Die App meldet neue Tickets und Antworten als Windows-Benachrichtigung und bindet den Drive im Explorer ein. Den Installer bekommst du von deiner Leitung. Bei der Windows-Warnung auf „Weitere Informationen“ und dann „Trotzdem ausführen“ klicken.</li>
+        <li><strong>Zwei-Faktor-Anmeldung bei Discord einschalten.</strong> Discord-Einstellungen, Mein Account, Zwei-Faktor-Authentifizierung. Wer im Team ist, kommt an vertrauliche Daten.</li>
+        <li><strong>Als Developer:</strong> die Geheimhaltungsvereinbarung von deiner Leitung unterschreiben. Wer noch in der Testphase ist, bekommt außerdem die Testaufgabe.</li>
+      </ol>
+    </section>
+
+    <section class="cmd-group" id="werkzeuge">
+      <h2>2. Deine Werkzeuge</h2>
+      <ul>
+        <li><strong><a href="/">Team-Panel</a></strong>: Tickets beantworten, übernehmen und schließen, Bewerbungen, Teamübersicht und mehr. Alles, was du im Panel tust, landet auch in Discord und umgekehrt.</li>
+        <li><strong>AYVO für Windows</strong>: dasselbe Panel als eigene App, mit Benachrichtigungen. Läuft nach dem Schließen neben der Uhr weiter.</li>
+        <li><strong><a href="/panel/drive">Drive</a></strong>: dein Speicher für Team-Dateien, mit Ordnern und Freigabe-Links. In der Windows-App zusätzlich als Laufwerk „AYVO Drive“ unter „Dieser PC“.</li>
+        <li><strong><a href="/panel/entwicklung">Entwicklung</a></strong>: Aufgaben der Entwickler und wer woran arbeitet.</li>
+        <li><strong><a href="/befehle">Wer macht was</a></strong>: alle Zuständigkeiten und jeder Bot-Befehl mit Erklärung.</li>
+      </ul>
+    </section>
+
+    <section class="cmd-group" id="kanaele">
+      <h2>3. Wo du was findest</h2>
+      <ul>
+        <li><strong>#team-info</strong>: Abläufe und Links. Nur der Bot schreibt hier.</li>
+        <li><strong>#team-liste</strong>: wer welche Rolle hat und wofür zuständig ist. Hält der Bot aktuell.</li>
+        <li><strong>#team-news</strong>: Neuigkeiten und neue Aufgaben. Lesen, schreiben tut die Leitung.</li>
+        <li><strong>#team-chat</strong>: hier redet das Team miteinander. Fragen sind ausdrücklich erwünscht.</li>
+        <li><strong>#team-docs</strong>: Links und Anleitungen.</li>
+        <li><strong>#team-ticket-log</strong>: jedes neue Ticket, jede Übernahme, jeder Sprach-Support-Anruf. Von hier springst du mit „Im Team-Panel öffnen“ direkt ins Ticket.</li>
+        <li><strong>#rezeption</strong> und <strong>Büro-Warteraum</strong>: wenn du mit Founder, Discord Manager, Social Media Leitung oder Lead Developer sprechen möchtest.</li>
+      </ul>
+    </section>
+
+    <section class="cmd-group" id="tickets">
+      <h2>4. Ein Ticket bearbeiten</h2>
+      <ol class="start-steps">
+        <li><strong>Ticket kommt rein.</strong> Der Bot weist neue Tickets selbst der aktiven Person mit den wenigsten offenen Tickets zu und erwähnt sie. Aktiv ist, wer in den letzten 30 Minuten geschrieben hat, in Discord oder im Panel.</li>
+        <li><strong>Übernehmen.</strong> Im Ticket auf „Übernehmen“ klicken, im Panel genauso, oder <code>/claim</code>. So weiß jeder, dass du dich kümmerst.</li>
+        <li><strong>Antworten.</strong> Direkt im Ticket-Thread oder im Panel. Die KI hat oft schon eine erste Rückmeldung geschrieben und nach fehlenden Infos gefragt; die Einschätzung, wie dringend es ist, steht in #team-ticket-log. Hat die Person seit 20 Minuten nicht im Ticket geschrieben, bekommt sie bei deiner Antwort eine DM, damit sie nichts verpasst.</li>
+        <li><strong>Hilfe holen, wenn nötig.</strong> <code>/call</code> holt eine Leitung ins Ticket, <code>/add</code> eine weitere Person, <code>/zuweisen</code> gibt das Ticket an jemand anderen ab.</li>
+        <li><strong>Abschließen.</strong> Mit <code>/close-request</code> fragst du, ob alles erledigt ist. Wenn ja, schließt <code>/close</code> das Ticket. Die Person bekommt das Transkript per DM.</li>
+      </ol>
+      <p><strong>Sprach-Support:</strong> Wartet jemand im Sprachkanal „Warteraum“, erscheint in #team-ticket-log eine Meldung mit „Annehmen“. Wer annimmt, landet mit der Person in einem privaten Sprachkanal, der sich danach selbst löscht.</p>
+    </section>
+
+    <section class="cmd-group" id="rollen">
+      <h2>5. Nach Rolle</h2>
+      <ul>
+        <li><strong>Support und Support Trainee</strong>: Tickets und Sprach-Support wie oben. Du schreibst in der Community, in #beta-feedback und in #team-chat; die übrigen Team-Kanäle liest du.</li>
+        <li><strong>Moderation</strong>: AutoMod meldet Verstöße in #team-moderation. Verwarnungen gibst du mit <code>/verwarnung geben</code>; jede Verwarnung landet in der Akte der Person, die du im Panel unter „Akten“ siehst.</li>
+        <li><strong>Developer und Dev Trainee</strong>: Deine Aufgaben stehen im Panel unter „Entwicklung“. Neue und dir zugewiesene Aufgaben kommen auch als Benachrichtigung. Fehler aus dem Beta-Portal landen ebenfalls dort.</li>
+        <li><strong>Trainees</strong>: Die Testphase dauert 14 Tage. Danach entscheidet deine Leitung, wie es weitergeht. Frag ruhig zwischendurch nach, wie es läuft.</li>
+        <li><strong>Leitungen</strong>: Im Panel unter „Team“ vergibst du Rollen für dein Team. Wenn du für Bewerbungen freigegeben bist, findest du sie unter „Bewerbungen“. Meldungen zur Testphase kommen in #leitung.</li>
+      </ul>
+    </section>
+
+    <section class="cmd-group" id="regeln">
+      <h2>6. Was immer gilt</h2>
+      <ul>
+        <li><strong>Vertraulich bleibt vertraulich.</strong> Inhalte aus Tickets, Team-Kanälen, Akten und Bewerbungen gibst du nicht weiter, auch nicht als Screenshot.</li>
+        <li><strong>Keine Zugangsdaten teilen.</strong> Passwörter, Schlüssel und Links aus dem Panel gehören niemandem außerhalb des Teams, auch nicht in einen öffentlichen Kanal.</li>
+        <li><strong>Freundlich und ehrlich.</strong> Versprich Mitgliedern keine Termine oder Funktionen, die nicht feststehen. Wenn du etwas nicht weißt, sag es und hol jemanden dazu.</li>
+        <li><strong>Bescheid geben.</strong> Bist du eine Weile nicht da, sag es kurz in #team-chat oder deiner Leitung.</li>
+      </ul>
+    </section>
+
+    <section class="cmd-group" id="hilfe">
+      <h2>7. Wenn du nicht weiterweißt</h2>
+      <ul>
+        <li>Frag in <strong>#team-chat</strong>. Niemand erwartet, dass du in der ersten Woche alles kennst.</li>
+        <li>Wer wofür zuständig ist, steht unter <a href="/befehle">Wer macht was</a> und in #team-liste.</li>
+        <li>Für ein Gespräch unter vier Augen: in den <strong>Büro-Warteraum</strong> gehen und in <strong>#rezeption</strong> auswählen, zu wem du möchtest.</li>
+        <li>Für deine Rolle ist deine <strong>Leitung</strong> die erste Ansprechperson.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="brand"><img src="/logo.png" alt=""><span class="wordmark chrome">AYVO</span></div>
+    <nav class="footer-links" aria-label="Weitere Seiten">
+      <a href="/">Team-Panel</a>
+      <a href="/befehle">Wer macht was</a>
+      <a href="/teamdaten">Teamdaten</a>
+      <a href="/datenschutz">Datenschutz</a>
+    </nav>
+    <p class="muted small">© <span id="year">2026</span> Ayvo</p>
+  </footer>
+</body>
+</html>
