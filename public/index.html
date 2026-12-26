@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#0d0e12">
+  <meta name="theme-color" content="#000000">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="Ayvo">
   <meta name="mobile-web-app-capable" content="yes">
@@ -12,7 +12,9 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Ayvo Team</title>
   <link rel="icon" href="/favicon.png">
+  <script src="/leiste.js"></script>
   <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/leiste.css">
   <script src="/app.js" defer></script>
   <script src="/notify.js" defer></script>
 </head>
@@ -52,21 +54,21 @@
     <!-- Seitenleiste: alle Bereiche, gruppiert. Gruppen ohne sichtbaren Eintrag blendet app.js aus. -->
     <aside id="sidebar" class="sidebar">
       <nav id="views" class="side-nav" aria-label="Bereiche">
-        <div class="nav-group">
+        <div class="nav-group" data-dot="green">
           <p class="nav-label">Arbeit</p>
           <button class="tab" type="button" data-view="support" aria-current="page"><span data-icon="ticket"></span>Tickets</button>
           <button class="tab" type="button" data-view="apps" hidden><span data-icon="idcard"></span>Bewerbungen</button>
           <button class="tab" type="button" data-view="cases" hidden><span data-icon="layers"></span>Akten</button>
           <button class="tab" type="button" data-view="dev" hidden><span data-icon="code"></span>Entwicklung</button>
         </div>
-        <div class="nav-group">
+        <div class="nav-group" data-dot="orange">
           <p class="nav-label">Team</p>
           <button class="tab" type="button" data-view="team" hidden><span data-icon="users"></span>Team</button>
           <button class="tab" type="button" data-view="data" hidden><span data-icon="idcard"></span>Teamdaten</button>
           <button class="tab" type="button" data-view="updates" hidden><span data-icon="megaphone"></span>Updates</button>
           <button class="tab" type="button" data-view="giveaways" hidden><span data-icon="gift"></span>Giveaways</button>
         </div>
-        <div class="nav-group">
+        <div class="nav-group" data-dot="violet">
           <p class="nav-label">Werkzeuge</p>
           <button class="tab" type="button" data-view="ai"><span data-icon="sparkle"></span>Ayvo AI</button>
           <button class="tab" type="button" data-view="drive" hidden><span data-icon="folder"></span>Drive</button>
