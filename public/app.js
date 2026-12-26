@@ -746,6 +746,7 @@ function setupViews(me) {
   $('#views [data-view="beta"]').hidden = !me.canBeta;
   $('#views [data-view="automod"]').hidden = !me.canMod;
   $('#views [data-view="cases"]').hidden = !me.canMod;
+  $('#views [data-view="observe"]').hidden = !me.canObserve;
   renderBottomNav();
   // Gruppen ohne sichtbaren Eintrag (z.B. Team für Support) ganz ausblenden
   document.querySelectorAll('#views .nav-group').forEach((g) => { g.hidden = ![...g.querySelectorAll('.tab')].some((t) => !t.hidden); });
@@ -811,6 +812,7 @@ function showView(view, history = 'push') {
   $('#view-storage').hidden = view !== 'storage';
   $('#view-legal').hidden = view !== 'legal';
   $('#view-vault').hidden = view !== 'vault';
+  $('#view-observe').hidden = view !== 'observe';
   $('#view-app').hidden = view !== 'app';
   if (TICKETS) $('#workspace').classList.remove('big'); // z.B. Zurück im Browser: anderer Bereich, Ticket wieder klein
   renderBottomNav();
@@ -821,7 +823,7 @@ function showView(view, history = 'push') {
     if (S.kind !== kind) { S.kind = kind; if (S.selected) deselect(); else renderList(); }
   }
   $('#apps-online-head').hidden = !TICKETS || !APPS_ONLINE;
-  $('#page-title').textContent = { support: 'Support', team: 'Team', data: 'Teamdaten', updates: 'Updates', dev: 'Entwicklung', apps: 'Bewerbungen', giveaways: 'Giveaways', automod: 'AutoMod', access: 'Rechte', cases: 'Akten', messages: 'Nachrichten', drive: 'Drive', storage: 'Speicher', legal: 'Rechtliches', vault: 'Passwörter', app: 'App und Geräte', beta: 'Beta', ai: 'Ayvo AI' }[view];
+  $('#page-title').textContent = { support: 'Support', team: 'Team', data: 'Teamdaten', updates: 'Updates', dev: 'Entwicklung', apps: 'Bewerbungen', giveaways: 'Giveaways', automod: 'AutoMod', access: 'Rechte', cases: 'Akten', messages: 'Nachrichten', drive: 'Drive', storage: 'Speicher', legal: 'Rechtliches', vault: 'Passwörter', observe: 'Beobachtung', app: 'App und Geräte', beta: 'Beta', ai: 'Ayvo AI' }[view];
   $('#page-sub').hidden = view !== 'support';
   if (view === 'team') loadTeam();
   if (view === 'data') loadData();
@@ -835,6 +837,7 @@ function showView(view, history = 'push') {
   if (view === 'storage') loadStorage();
   if (view === 'legal') loadLegal();
   if (view === 'vault') loadVault();
+  if (view === 'observe') loadObserve();
   if (view === 'app') loadApp();
   if (view === 'giveaways') loadGiveaways();
   if (view === 'beta') loadBeta();
@@ -2827,3 +2830,65 @@ function renderDevTeam(d) {
   ] : [empty('users', d.devs.length ? 'Niemand gefunden' : 'Noch kein Entwickler-Team', d.devs.length ? 'Versuche einen anderen Namen oder Filter.' : 'Noch niemand mit einer Entwickler-Rolle.')]));
 }
 
+
+// ---------- Beobachtung (nur Discord Manager) ----------
+const OB = { people: [], sel: null, detail: null, roleReady: true };
+const OB_AREA = { discord: 'Discord', voice: 'Sprache', web: 'Website', status: 'Status' };
+const obWhen = (ms) => new Date(ms).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const obRel = (ms) => { const s = (Date.now() - ms) / 1000; if (s < 90) return 'gerade eben'; if (s < 5400) return `vor ${Math.round(s / 60)} min`; if (s < 86400) return `vor ${Math.round(s / 3600)} h`; return `vor ${Math.round(s / 86400)} Tagen`; };
+async function loadObserve() {
+  $('#view-observe').replaceChildren(h('p', { class: 'muted' }, 'Lade …'));
+  try { const r = await api('/api/observe'); OB.people = r.people; OB.roleReady = r.roleReady; }
+  catch (e) { $('#view-observe').replaceChildren(h('p', { class: 'muted' }, e.message)); return; }
+  if (OB.sel && !OB.people.some((p) => p.id === OB.sel)) { OB.sel = null; OB.detail = null; }
+  renderObserve();
+}
+function renderObserve() {
+  const list = OB.people.length
+    ? h('ul', { class: 'ob-list' }, ...OB.people.map((p) => h('li', {},
+      h('button', { class: `ob-person${OB.sel === p.id ? ' active' : ''}`, type: 'button', onclick: () => selectObserve(p.id) },
+        h('span', { class: `ob-dot${p.active ? ' on' : ''}`, 'aria-hidden': 'true' }),
+        h('span', { class: 'ob-person-main' }, h('strong', {}, p.name ?? p.id), h('span', { class: 'muted small' }, `${p.count} Ereignisse · zuletzt ${obRel(p.lastAt)}`))))))
+    : h('p', { class: 'muted' }, OB.roleReady ? 'Niemand wird gerade beobachtet. Gib jemandem im Discord die Rolle „Beobachtung“, oder trage unten eine ID ein.' : 'Die Rolle „Beobachtung“ gibt es noch nicht. Bitte /setup im Discord ausführen.');
+  const add = h('form', { class: 'ob-add', onsubmit: addObserve },
+    h('input', { name: 'id', inputmode: 'numeric', autocomplete: 'off', placeholder: 'Discord-ID beobachten', 'aria-label': 'Discord-ID beobachten' }),
+    h('button', { class: 'btn btn-sm', type: 'submit' }, 'Rolle geben'));
+  const left = h('div', { class: 'ob-side card' },
+    h('p', { class: 'muted small' }, 'Sichtbar nur für dich. Die Rolle ist offen, die Person weiß also, dass sie beobachtet wird.'),
+    list, OB.roleReady ? add : null);
+  const right = h('div', { class: 'ob-main card' }, OB.detail ? obDetail() : h('p', { class: 'muted' }, 'Wähle links eine Person.'));
+  $('#view-observe').replaceChildren(h('div', { class: 'ob-grid' }, left, right));
+}
+async function selectObserve(id) {
+  OB.sel = id; OB.detail = null; renderObserve();
+  try { OB.detail = await api(`/api/observe/${id}`); } catch (e) { toast(e.message); return; }
+  renderObserve();
+}
+function obDetail() {
+  const d = OB.detail;
+  return h('div', { class: 'ob-detail' },
+    h('div', { class: 'ob-head' },
+      h('div', {}, h('strong', {}, d.name ?? d.id), h('p', { class: 'muted small' }, `ID ${d.id} · seit ${obWhen(d.since)} · ${d.active ? 'wird beobachtet' : 'beendet'}`)),
+      h('div', { class: 'ob-head-act' },
+        h('button', { class: 'btn btn-sm', type: 'button', onclick: () => toggleObserve(d.active ? 'remove' : 'add') }, d.active ? 'Beobachtung beenden' : 'Wieder beobachten'),
+        h('button', { class: 'btn btn-sm btn-danger', type: 'button', onclick: clearObserveUi }, 'Protokoll löschen'))),
+    d.events.length
+      ? h('ul', { class: 'ob-events' }, ...d.events.map((e) => h('li', { class: 'ob-ev' },
+        h('span', { class: `ob-badge ob-${e.area}` }, OB_AREA[e.area] ?? e.area),
+        h('span', { class: 'ob-ev-text' }, e.text),
+        h('time', { class: 'muted small' }, obWhen(e.at)))))
+      : h('p', { class: 'muted' }, 'Noch keine Aktivität aufgezeichnet.'));
+}
+async function addObserve(ev) {
+  ev.preventDefault();
+  const id = String(new FormData(ev.target).get('id') ?? '').trim();
+  if (!/^\d{17,20}$/.test(id)) return toast('Bitte eine gültige Discord-ID eingeben.');
+  try { await api(`/api/observe/${id}/add`, {}); toast('Rolle vergeben.'); OB.sel = id; loadObserve(); } catch (e) { toast(e.message); }
+}
+async function toggleObserve(act) {
+  try { await api(`/api/observe/${OB.sel}/${act}`, {}); toast(act === 'add' ? 'Beobachtung läuft.' : 'Beobachtung beendet.'); loadObserve(); } catch (e) { toast(e.message); }
+}
+async function clearObserveUi() {
+  if (!confirm('Protokoll dieser Person löschen? Das lässt sich nicht rückgängig machen.')) return;
+  try { await api(`/api/observe/${OB.sel}/clear`, {}); toast('Gelöscht.'); OB.sel = null; OB.detail = null; loadObserve(); } catch (e) { toast(e.message); }
+}
