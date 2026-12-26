@@ -287,7 +287,7 @@
       <!-- Drive: eigene Ablage mit Ordnern, wie Google Drive -->
       <section id="view-drive" class="drive" hidden>
         <aside class="drive-side card">
-          <div class="drive-new">
+          <div id="drive-new" class="drive-new" hidden>
             <label class="btn btn-primary"><span data-icon="upload"></span>Hochladen<input id="drive-file" type="file" multiple hidden></label>
             <button id="drive-newfile" class="btn" type="button"><span data-icon="file"></span>Neue Datei</button>
             <button id="drive-newfolder" class="btn" type="button"><span data-icon="plus"></span>Neuer Ordner</button>
@@ -304,13 +304,14 @@
           </div>
         </aside>
         <div id="drive-main" class="drive-main card">
+          <p id="drive-locked" class="note drive-locked" hidden><span data-icon="info"></span><span><strong>Der Drive nimmt nichts Neues mehr an.</strong> Du kannst deine Dateien weiter ansehen, herunterladen, freigeben und löschen. Lade herunter, was du behalten möchtest.</span></p>
           <div class="drive-head">
             <div id="drive-crumbs" class="drive-crumbs"></div>
             <label class="search"><span data-icon="search"></span><input id="drive-search" type="search" placeholder="Im Drive suchen" aria-label="Im Drive suchen" autocomplete="off"></label>
           </div>
           <div class="drive-cols muted small" aria-hidden="true"><span>Name</span><span>Geändert</span><span>Größe</span><span></span></div>
           <div id="drive-list" class="drive-list" role="table" aria-label="Dateien und Ordner"></div>
-          <p class="hint">Nur du siehst deine Ablage. Dateien hierher ziehen lädt sie in den offenen Ordner, Einträge auf einen Ordner ziehen verschiebt sie. Freigeben macht einen dauerhaften Link ohne Anmeldung. Textdateien (Notizen, Markdown, Code, CSV) öffnen per Klick im Editor. Eine Datei höchstens 2 GB.</p>
+          <p id="drive-hint" class="hint">Nur du siehst deine Ablage. Dateien hierher ziehen lädt sie in den offenen Ordner, Einträge auf einen Ordner ziehen verschiebt sie. Freigeben macht einen dauerhaften Link ohne Anmeldung. Textdateien (Notizen, Markdown, Code, CSV) öffnen per Klick im Editor. Eine Datei höchstens 2 GB.</p>
         </div>
         <dialog id="drive-dialog" class="drive-dialog">
           <form method="dialog" class="form-card">
@@ -329,7 +330,7 @@
             </div>
             <textarea id="editor-text" spellcheck="false" aria-label="Inhalt der Datei"></textarea>
             <div class="update-actions">
-              <span class="muted small editor-hint">Strg + S speichert</span>
+              <span id="editor-hint" class="muted small editor-hint">Strg + S speichert</span>
               <button id="editor-close" class="btn" type="button">Schließen</button>
               <button id="editor-save" class="btn btn-primary" type="button"><span data-icon="check"></span>Speichern</button>
             </div>
@@ -347,7 +348,7 @@
         </div>
         <div class="card form-card">
           <h2><span data-icon="hdd"></span>Speicher pro Person</h2>
-          <p class="hint">Leer lassen heißt Standard. 0 sperrt neue Uploads, vorhandene Dateien bleiben. Die Dateien selbst siehst du hier nicht, nur wie viel Platz sie brauchen. Liegt „Zugesagt“ deutlich über „Frei auf dem Server“, kann der Speicher knapp werden.</p>
+          <p id="st-hint" class="hint">Leer lassen heißt Standard. 0 sperrt neue Uploads, vorhandene Dateien bleiben. Die Dateien selbst siehst du hier nicht, nur wie viel Platz sie brauchen. Liegt „Zugesagt“ deutlich über „Frei auf dem Server“, kann der Speicher knapp werden.</p>
           <label class="search"><span data-icon="search"></span><input id="st-search" type="search" placeholder="Person suchen" aria-label="Person suchen" autocomplete="off"></label>
           <div id="st-list" class="st-list" role="table" aria-label="Speicher pro Person"></div>
         </div>

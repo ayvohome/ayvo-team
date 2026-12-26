@@ -939,7 +939,10 @@ async function openEditor(item) {
   Object.assign(ED, { id: item.id, at: r.at, saved: r.text });
   $('#editor-name').textContent = r.name;
   $('#editor-text').value = r.text;
-  $('#editor-state').textContent = '';
+  const locked = !!DR.data?.locked;
+  $('#editor-text').readOnly = locked;
+  $('#editor-save').hidden = $('#editor-hint').hidden = locked;
+  $('#editor-state').textContent = locked ? 'Nur lesen' : '';
   $('#drive-editor').showModal();
   $('#editor-text').focus();
   $('#editor-text').setSelectionRange(0, 0);
@@ -959,7 +962,8 @@ function setupEditor() {
   const dirty = () => text.value !== ED.saved;
   text.addEventListener('input', () => { $('#editor-state').textContent = dirty() ? 'Nicht gespeichert' : ''; });
   text.addEventListener('keydown', (e) => {
-    if (e.key === 's' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveEditor(); }
+    if (e.key === 's' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!text.readOnly) saveEditor(); }
+    if (text.readOnly) return;
     // Tab rückt ein statt das Feld zu verlassen; Esc + Tab kommt trotzdem raus
     if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); text.setRangeText('  ', text.selectionStart, text.selectionEnd, 'end'); text.dispatchEvent(new Event('input')); }
   });
@@ -990,12 +994,13 @@ function setupDrive() {
   $('#drive-search').addEventListener('input', (e) => { DR.query = e.target.value.trim().toLowerCase(); renderDrive(); });
   // Dateien vom Computer in den Bereich ziehen: landen im offenen Ordner
   const zone = $('#drive-main');
-  zone.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); zone.classList.add('drop'); } });
+  zone.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); if (!DR.data?.locked) zone.classList.add('drop'); } });
   zone.addEventListener('dragleave', (e) => { if (!zone.contains(e.relatedTarget)) zone.classList.remove('drop'); });
   zone.addEventListener('drop', (e) => {
     zone.classList.remove('drop');
     if (!e.dataTransfer.files.length) return;
     e.preventDefault();
+    if (DR.data?.locked) return toast('Der Drive nimmt nichts Neues mehr an.');
     driveUploadAll([...e.dataTransfer.files]);
   });
   $('#drive-dialog').addEventListener('submit', (e) => { e.preventDefault(); $('#drive-dialog').close('ok'); });
@@ -1057,11 +1062,12 @@ async function driveMove(item, isFolder, to) {
 function driveRow(item, isFolder) {
   const open = () => { DR.mode = 'mine'; DR.folder = item.id; DR.query = ''; $('#drive-search').value = ''; renderDrive(); };
   const where = !isFolder && (DR.mode !== 'mine' || DR.query) ? (pathTo(item.folder).map((f) => f.name).join(' / ') || 'Meine Ablage') : null;
-  const row = h('div', { class: 'drive-row', draggable: 'true', role: 'row' },
+  const locked = DR.data.locked;
+  const row = h('div', { class: 'drive-row', draggable: locked ? 'false' : 'true', role: 'row' },
     h('div', { class: 'drive-name', role: 'cell' },
       icon(isFolder ? 'folder' : 'file'),
       isFolder ? h('button', { class: 'linkish', type: 'button', onclick: open }, item.name)
-        : isText(item) ? h('button', { class: 'linkish', type: 'button', title: 'Im Editor öffnen', onclick: () => openEditor(item) }, item.name)
+        : isText(item) ? h('button', { class: 'linkish', type: 'button', title: locked ? 'Ansehen' : 'Im Editor öffnen', onclick: () => openEditor(item) }, item.name)
         : h('a', { href: `/api/drive/${item.id}/download`, title: 'Herunterladen' }, item.name),
       item.share && h('span', { class: 'drive-tag', title: 'Per Link freigegeben' }, icon('link'), 'freigegeben'),
       where && h('span', { class: 'muted small' }, where)),
@@ -1078,13 +1084,13 @@ function driveRow(item, isFolder) {
       item.share && h('button', { class: 'icon-btn', type: 'button', title: 'Link kopieren', 'aria-label': 'Link kopieren', onclick: async () => {
         try { await navigator.clipboard.writeText(item.share); toast('Link kopiert.'); } catch { driveAsk({ title: 'Freigabe-Link', value: item.share, ok: 'Fertig' }); }
       } }, icon('clip')),
-      !isFolder && isText(item) && h('button', { class: 'icon-btn', type: 'button', title: 'Bearbeiten', 'aria-label': 'Bearbeiten', onclick: () => openEditor(item) }, icon('code')),
-      h('button', { class: 'icon-btn', type: 'button', title: 'Umbenennen', 'aria-label': 'Umbenennen', onclick: async () => {
+      !isFolder && isText(item) && h('button', { class: 'icon-btn', type: 'button', title: locked ? 'Ansehen' : 'Bearbeiten', 'aria-label': locked ? 'Ansehen' : 'Bearbeiten', onclick: () => openEditor(item) }, icon(locked ? 'eye' : 'code')),
+      !locked && h('button', { class: 'icon-btn', type: 'button', title: 'Umbenennen', 'aria-label': 'Umbenennen', onclick: async () => {
         const name = await driveAsk({ title: 'Umbenennen', value: item.name });
         if (!name || name === item.name) return;
         try { await api(`/api/drive/${item.id}/rename`, { name }); loadDrive(); } catch (err) { toast(err.message); }
       } }, icon('pencil')),
-      h('button', { class: 'icon-btn', type: 'button', title: 'Verschieben', 'aria-label': 'Verschieben', onclick: async () => {
+      !locked && h('button', { class: 'icon-btn', type: 'button', title: 'Verschieben', 'aria-label': 'Verschieben', onclick: async () => {
         // Ziele: alle Ordner außer dem eigenen (und bei Ordnern alles darunter)
         const blocked = new Set(isFolder ? DR.data.folders.filter((f) => pathTo(f.id).some((p) => p.id === item.id)).map((f) => f.id) : []);
         const choices = [['', 'Meine Ablage'], ...DR.data.folders.filter((f) => !blocked.has(f.id))
@@ -1119,7 +1125,9 @@ function dropTarget(el, folderId) {
 function renderDrive() {
   const d = DR.data;
   if (!d) return;
-  $('#drive-usage').textContent = `${size(d.used)} von ${size(d.quota)} belegt`;
+  $('#drive-new').hidden = $('#drive-hint').hidden = $('#drive-meter').hidden = d.locked;
+  $('#drive-locked').hidden = !d.locked;
+  $('#drive-usage').textContent = d.locked ? `${size(d.used)} belegt` : `${size(d.used)} von ${size(d.quota)} belegt`;
   $('#drive-meter').value = d.quota ? Math.min(1, d.used / d.quota) : 1;
   for (const b of document.querySelectorAll('#drive-nav [data-mode]')) b.toggleAttribute('aria-current', b.dataset.mode === DR.mode && !DR.query);
   // Brotkrumen: Meine Ablage > Ordner > Unterordner (jedes Stück ist auch ein Ziel zum Hineinziehen)
@@ -1149,7 +1157,7 @@ function renderDrive() {
   $('#drive-list').replaceChildren(...(folders.length + files.length
     ? [...folders.map((f) => driveRow(f, true)), ...files.map((f) => driveRow(f, false))]
     : [empty(DR.mode === 'shared' ? 'link' : 'folder', DR.query ? 'Nichts gefunden' : DR.mode === 'shared' ? 'Nichts freigegeben' : 'Hier ist noch nichts',
-      DR.query ? 'Kein Ordner und keine Datei mit diesem Namen.' : DR.mode === 'shared' ? 'Freigegebene Dateien stehen hier, mit dauerhaftem Link.' : 'Zieh Dateien hierher oder lade sie über Hochladen hoch.')]));
+      DR.query ? 'Kein Ordner und keine Datei mit diesem Namen.' : DR.mode === 'shared' ? 'Freigegebene Dateien stehen hier, mit dauerhaftem Link.' : d.locked ? 'In diesem Ordner liegen keine Dateien.' : 'Zieh Dateien hierher oder lade sie über Hochladen hoch.')]));
 }
 
 // ---------- Speicher (Verwaltung): Platz im Drive pro Person ----------
@@ -1162,6 +1170,7 @@ async function loadStorage() {
 function renderStorage() {
   const d = STORAGE;
   if (!d) return;
+  if (d.locked) $('#st-hint').textContent = 'Der Drive nimmt nichts Neues mehr an, darum lässt sich hier kein Platz mehr vergeben. Vorhandene Dateien bleiben, bis ihre Besitzer sie löschen. Die Dateien selbst siehst du hier nicht.';
   const promised = d.list.reduce((s, p) => s + (p.gb ?? d.defaultGb) * GB, 0);
   $('#st-used').textContent = size(d.used);
   $('#st-free').textContent = d.diskFree == null ? 'unbekannt' : size(d.diskFree);
@@ -1179,8 +1188,8 @@ function renderStorage() {
     return h('div', { class: 'st-row', role: 'row' },
       h('div', { class: 'gw-main', role: 'cell' }, h('strong', {}, p.name), h('span', { class: 'muted small' }, `${p.tag ? `@${p.tag} · ` : ''}${p.files} ${p.files === 1 ? 'Datei' : 'Dateien'}`)),
       h('div', { class: 'st-use', role: 'cell' }, h('progress', { max: '1', value: String(limit ? Math.min(1, p.used / limit) : 1) }), h('span', { class: 'muted small' }, `${size(p.used)} von ${size(limit)}`)),
-      h('label', { class: 'st-gb', role: 'cell' }, input, h('span', { class: 'muted small' }, 'GB')),
-      saveBtn);
+      !d.locked && h('label', { class: 'st-gb', role: 'cell' }, input, h('span', { class: 'muted small' }, 'GB')),
+      !d.locked && saveBtn);
   }) : [empty('users', 'Niemand gefunden', 'Im Team gibt es niemanden mit diesem Namen.')]));
 }
 
