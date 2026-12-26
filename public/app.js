@@ -398,7 +398,7 @@ async function loadDetail(id) {
   let d;
   try { d = await api(`/api/tickets/${id}`); } catch (e) { return toast(e.message); }
   if (S.selected !== id) return; // inzwischen anderes Ticket gewählt
-  const full = !S.detail || S.detail.status !== d.status || S.detail.claimedByName !== d.claimedByName;
+  const full = !S.detail || S.detail.status !== d.status || S.detail.claimedByName !== d.claimedByName || S.detail.bot !== d.bot;
   S.detail = d;
   if (full) renderDetail(d);
   renderMessages(d, full);
@@ -415,6 +415,7 @@ function renderDetail(d) {
           avatar(d.user, 'xs'), h('span', {}, d.user.name), d.user.tag && h('span', { class: 'muted' }, `@${d.user.tag}`),
           h('span', { class: 'dot-sep' }), h('span', { class: 'muted' }, 'eröffnet'), time(d.createdAt),
           h('span', { class: 'dot-sep' }), chip(d.status),
+          d.bot && h('span', { class: 'muted' }, 'Der KI-Assistent antwortet'),
           d.claimedByName && h('span', { class: 'muted' }, `Bearbeiter: ${d.claimedByName}`))),
       h('div', { class: 'd-actions' },
         d.status === 'open' && h('button', { class: 'btn', type: 'button', onclick: (e) => act(d.id, 'claim', e.currentTarget) }, icon('claim'), 'Übernehmen'),
