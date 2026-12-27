@@ -2932,7 +2932,7 @@ function renderZugang() {
     return;
   }
   const people = A.data?.people ?? [];
-  const picker = personPicker({ people, label: 'Person wählen', cls: 'btn picker-field', onPick: (p) => { ZG.uid = p.id; ZG.name = p.name; renderZugang(); },
+  const picker = personPicker({ people, label: 'Person wählen', cls: 'btn picker-field', onPick: (id) => { ZG.uid = id; ZG.name = people.find((x) => x.id === id)?.name ?? ''; renderZugang(); },
     content: ZG.uid ? [avatar(people.find((x) => x.id === ZG.uid) ?? { name: ZG.name }, 'xs'), h('span', {}, ZG.name)] : [icon('search'), h('span', { class: 'muted' }, 'Person suchen')] });
   body.replaceChildren(
     h('div', { class: 'field' }, h('span', {}, 'Person'), picker),
