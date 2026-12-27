@@ -1773,7 +1773,7 @@ function aiAdd(role, content, image) {
 }
 function setupAi() {
   const input = $('#ai-input');
-  const clear = () => { AI.msgs = []; $('#ai-log').replaceChildren(h('p', { class: 'ai-empty' }, 'Ayvo AI hilft dem Team beim Schreiben, Nachdenken und Planen. Frag einfach los.')); };
+  const clear = () => { AI.msgs = []; $('#ai-log').replaceChildren(h('p', { class: 'ai-empty' }, 'Ayvo AI hilft dem Team beim Schreiben, Nachdenken und Planen. Frag einfach los. Das Team kann gestellte Fragen anonym ansehen, um Ayvo AI zu verbessern.')); };
   clear(); $('#ai-clear').addEventListener('click', clear);
   api('/api/ai/status').then((s) => { // in der Verwaltung ausgeschaltete Modelle sind nicht wählbar
     const ok = { 'ayvo-auto': s.chat, ...s.models, image: s.image };
