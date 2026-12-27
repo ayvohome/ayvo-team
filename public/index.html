@@ -495,6 +495,11 @@
           <div class="update-actions"><button id="acc-save" class="btn btn-primary" type="submit"><span data-icon="check"></span>Speichern</button></div>
           <p class="hint">Alle Häkchen weg und speichern nimmt die Freigaben wieder weg.</p>
         </form>
+        <form id="zg-form" class="card form-card" novalidate hidden>
+          <h2><span data-icon="mail"></span>E-Mail-Zugang einrichten</h2>
+          <p class="hint">Schick jemandem einen Bestätigungscode an seine E-Mail, gib den Code hier ein und vergib ein Einmalpasswort. Die Person ändert es beim ersten Anmelden selbst.</p>
+          <div id="zg-body"></div>
+        </form>
       </section>
 
       <!-- Giveaways: starten, auslosen, stoppen, reroll (Founder, Discord Manager, Management, Social Media Leitung) -->
@@ -738,6 +743,14 @@
     </div>
   </div>
 
+  <dialog id="pw-force" class="drive-dialog">
+    <form id="pw-force-form" method="dialog" class="form-card" novalidate>
+      <h2>Eigenes Passwort setzen</h2>
+      <p class="hint">Für dich wurde eine E-Mail-Anmeldung mit einem Einmalpasswort eingerichtet. Bitte wähle jetzt dein eigenes Passwort – mindestens 12 Zeichen, zum Beispiel vier zufällige Wörter.</p>
+      <label class="field"><span>Neues Passwort</span><input id="pw-force-input" type="password" autocomplete="new-password" minlength="12" required></label>
+      <div class="update-actions"><button id="pw-force-ok" class="btn btn-primary" type="submit" value="ok">Passwort setzen</button></div>
+    </form>
+  </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>

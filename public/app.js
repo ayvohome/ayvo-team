@@ -747,6 +747,7 @@ function setupViews(me) {
   $('#views [data-view="automod"]').hidden = !me.canMod;
   $('#views [data-view="cases"]').hidden = !me.canMod;
   $('#views [data-view="observe"]').hidden = !me.canObserve;
+  $('#zg-form').hidden = !me.canServer;
   renderBottomNav();
   // Gruppen ohne sichtbaren Eintrag (z.B. Team für Support) ganz ausblenden
   document.querySelectorAll('#views .nav-group').forEach((g) => { g.hidden = ![...g.querySelectorAll('.tab')].some((t) => !t.hidden); });
@@ -755,6 +756,7 @@ function setupViews(me) {
   $('#nav-toggle').addEventListener('click', () => navOpen($('#nav-toggle').getAttribute('aria-expanded') !== 'true'));
   addEventListener('keydown', (e) => { if (e.key === 'Escape') navOpen(false); });
   $('.shell').addEventListener('click', (e) => { if (e.target === e.currentTarget) navOpen(false); });
+  if (me.mustChange) forcePassword();
 }
 const VIEW_PATHS = { support: '/', team: '/panel/team', data: '/panel/teamdaten', updates: '/panel/updates', dev: '/panel/entwicklung', apps: '/panel/bewerbungen', giveaways: '/panel/giveaways', automod: '/panel/automod', access: '/panel/rechte', cases: '/panel/akten', messages: '/panel/nachrichten', drive: '/panel/drive', storage: '/panel/speicher', legal: '/panel/rechtliches', vault: '/panel/passwoerter', app: '/panel/app', beta: '/panel/beta', ai: '/panel/ai' };
 let TICKETS = false; // Ticket-Ansicht eingerichtet (Support oder Bewerbungs-Tickets)
@@ -830,7 +832,7 @@ function showView(view, history = 'push') {
   if (view === 'updates') loadUpdates();
   if (view === 'dev') loadDev();
   if (view === 'apps' && APPS_ONLINE) loadApps();
-  if (view === 'access') loadAccess();
+  if (view === 'access') { loadAccess(); if (!$('#zg-form').hidden) renderZugang(); }
   if (view === 'cases') loadCases();
   if (view === 'messages') loadMessages();
   if (view === 'drive') loadDrive();
@@ -1520,6 +1522,7 @@ function renderAccChannels() {
     : [h('p', { class: 'muted small' }, 'Kein Kanal gefunden.')]));
 }
 function setupAccess() {
+  $('#zg-form')?.addEventListener('submit', zgSubmit);
   $('#acc-areas').addEventListener('change', renderAccChannels);
   $('#acc-ch-search').addEventListener('input', renderAccChannels);
   $('#acc-form').addEventListener('submit', async (e) => {
@@ -1544,6 +1547,7 @@ async function loadAccess() {
     $('#acc-areas').replaceChildren(...Object.entries(A.data.areas).map(([key, text]) => h('label', { class: 'check' }, h('input', { type: 'checkbox', value: key }), text)));
   }
   renderAccess();
+  if (!$('#zg-form').hidden) renderZugang();
 }
 
 function renderAccess() {
@@ -2891,4 +2895,81 @@ async function toggleObserve(act) {
 async function clearObserveUi() {
   if (!confirm('Protokoll dieser Person löschen? Das lässt sich nicht rückgängig machen.')) return;
   try { await api(`/api/observe/${OB.sel}/clear`, {}); toast('Gelöscht.'); OB.sel = null; OB.detail = null; loadObserve(); } catch (e) { toast(e.message); }
+}
+
+// ---------- E-Mail-Zugang für andere einrichten (nur Founder/Discord Manager, in der Rechte-Ansicht) ----------
+const ZG = { step: 'pick', uid: null, name: null, email: '', pw: '' };
+const genPw = () => { const a = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; const r = crypto.getRandomValues(new Uint32Array(18)); return [...r].map((x) => a[x % a.length]).join(''); };
+const zgReset = () => { ZG.step = 'pick'; ZG.uid = null; ZG.name = null; ZG.email = ''; ZG.pw = ''; renderZugang(); };
+const zgBack = () => { ZG.step = 'pick'; ZG.pw = ''; renderZugang(); };
+function renderZugang() {
+  const body = $('#zg-body'); if (!body) return;
+  if (ZG.step === 'code') {
+    body.replaceChildren(
+      h('p', { class: 'hint' }, 'Ein Code ging an ', h('code', {}, ZG.email), `. Lass ihn dir von ${ZG.name ?? 'der Person'} geben und trag ihn hier ein.`),
+      h('div', { class: 'field' }, h('span', {}, 'Code aus der E-Mail'), h('input', { id: 'zg-code', inputmode: 'numeric', autocomplete: 'off', maxlength: '6', placeholder: '6-stellig' })),
+      h('div', { class: 'update-actions' }, h('button', { class: 'btn', type: 'button', onclick: zgBack }, 'Abbrechen'), h('button', { class: 'btn btn-primary', type: 'submit' }, 'Bestätigen')));
+    return;
+  }
+  if (ZG.step === 'pw') {
+    body.replaceChildren(
+      h('p', { class: 'hint' }, `Adresse bestätigt. Vergib ein Einmalpasswort für ${ZG.name ?? 'die Person'}.`),
+      h('div', { class: 'field' }, h('span', {}, 'Einmalpasswort'),
+        h('div', { class: 'zg-pw' }, h('input', { id: 'zg-pw', type: 'text', autocomplete: 'off', spellcheck: 'false', placeholder: 'mindestens 12 Zeichen' }),
+          h('button', { class: 'btn', type: 'button', onclick: () => { $('#zg-pw').value = genPw(); } }, 'Vorschlagen'))),
+      h('div', { class: 'update-actions' }, h('button', { class: 'btn', type: 'button', onclick: zgBack }, 'Abbrechen'), h('button', { class: 'btn btn-primary', type: 'submit' }, 'Zugang einrichten')));
+    return;
+  }
+  if (ZG.step === 'done') {
+    body.replaceChildren(
+      h('p', {}, h('strong', {}, `Zugang für ${ZG.name ?? 'die Person'} eingerichtet.`)),
+      h('p', { class: 'hint' }, 'Gib der Person diese Daten weiter, am besten über einen sicheren Weg:'),
+      h('div', { class: 'zg-creds' },
+        h('div', {}, h('span', { class: 'muted small' }, 'E-Mail'), h('code', {}, ZG.email)),
+        h('div', {}, h('span', { class: 'muted small' }, 'Einmalpasswort'), h('code', {}, ZG.pw))),
+      h('p', { class: 'hint' }, 'Beim ersten Anmelden muss sie das Passwort ändern.'),
+      h('div', { class: 'update-actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: zgReset }, 'Weiteren einrichten')));
+    return;
+  }
+  const people = A.data?.people ?? [];
+  const picker = personPicker({ people, label: 'Person wählen', cls: 'btn picker-field', onPick: (p) => { ZG.uid = p.id; ZG.name = p.name; renderZugang(); },
+    content: ZG.uid ? [avatar(people.find((x) => x.id === ZG.uid) ?? { name: ZG.name }, 'xs'), h('span', {}, ZG.name)] : [icon('search'), h('span', { class: 'muted' }, 'Person suchen')] });
+  body.replaceChildren(
+    h('div', { class: 'field' }, h('span', {}, 'Person'), picker),
+    h('div', { class: 'field' }, h('span', {}, 'E-Mail-Adresse der Person'), h('input', { id: 'zg-email', type: 'email', autocomplete: 'off', value: ZG.email, placeholder: 'name@example.com' })),
+    h('div', { class: 'update-actions' }, h('button', { class: 'btn btn-primary', type: 'submit' }, icon('mail'), 'Code senden')));
+}
+async function zgSubmit(e) {
+  e.preventDefault();
+  const btn = e.submitter ?? $('#zg-form [type=submit]');
+  if (btn) btn.disabled = true;
+  try {
+    if (ZG.step === 'pick') {
+      ZG.email = ($('#zg-email')?.value ?? '').trim();
+      if (!ZG.uid) { toast('Bitte zuerst eine Person wählen.'); return; }
+      const r = await api('/api/zugang/start', { userId: ZG.uid, email: ZG.email });
+      if (r.name) ZG.name = r.name; ZG.step = 'code'; renderZugang();
+    } else if (ZG.step === 'code') {
+      await api('/api/zugang/code', { code: ($('#zg-code')?.value ?? '').trim() });
+      ZG.step = 'pw'; renderZugang();
+    } else if (ZG.step === 'pw') {
+      const pw = $('#zg-pw')?.value ?? '';
+      const r = await api('/api/zugang/setzen', { password: pw });
+      ZG.pw = pw; if (r.email) ZG.email = r.email; if (r.name) ZG.name = r.name; ZG.step = 'done'; renderZugang();
+    }
+  } catch (err) { toast(err.message); } finally { if (btn) btn.disabled = false; }
+}
+// Beim ersten Anmelden mit Einmalpasswort: Pflicht, ein eigenes zu setzen
+function forcePassword() {
+  const dlg = $('#pw-force'); if (!dlg || dlg.open) return;
+  const block = (e) => e.preventDefault(); // nicht mit Escape wegklicken
+  dlg.addEventListener('cancel', block);
+  dlg.showModal();
+  $('#pw-force-input').focus();
+  $('#pw-force-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const ok = $('#pw-force-ok'); if (ok) ok.disabled = true;
+    try { await api('/api/konto/pflicht', { password: $('#pw-force-input').value }); dlg.removeEventListener('cancel', block); dlg.close(); location.reload(); }
+    catch (err) { toast(err.message); if (ok) ok.disabled = false; }
+  };
 }
