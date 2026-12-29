@@ -398,7 +398,7 @@ async function loadDetail(id) {
   let d;
   try { d = await api(`/api/tickets/${id}`); } catch (e) { return toast(e.message); }
   if (S.selected !== id) return; // inzwischen anderes Ticket gewählt
-  const full = !S.detail || S.detail.status !== d.status || S.detail.claimedByName !== d.claimedByName || S.detail.bot !== d.bot;
+  const full = !S.detail || S.detail.status !== d.status || S.detail.claimedByName !== d.claimedByName || S.detail.bot !== d.bot || S.detail.writeHint !== d.writeHint;
   S.detail = d;
   if (full) renderDetail(d);
   renderMessages(d, full);
@@ -432,7 +432,7 @@ function renderDetail(d) {
     h('div', { class: 'd-body', id: 'messages' }),
     d.status === 'closed'
       ? h('div', { class: 'd-closed' }, icon('lock'), `Geschlossen ${rel(d.closedAt)} von ${d.closedByName ?? 'Unbekannt'}. Der Verlauf bleibt lesbar.`)
-      : composer(d.id, d.people),
+      : d.writeHint ? h('div', { class: 'd-closed' }, icon('lock'), d.writeHint) : composer(d.id, d.people),
   );
 }
 
