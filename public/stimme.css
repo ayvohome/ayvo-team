@@ -1,0 +1,25 @@
+/* Eigene Stimme aufnehmen (web/stimme.html). Ergänzt app.css. Der Text zum Vorlesen ist der Mittelpunkt, darunter der Pegel. */
+.stimme { gap: 28px; }
+.stimme h1:focus { outline: none; }
+.stimme .btn { min-height: 44px; }
+.st-block { display: grid; gap: 28px; }
+.st-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.st-actions .btn-lg { width: auto; padding: 0 24px; }
+.st-ja { margin: 0; padding: 0; border: 0; min-width: 0; }
+.st-ja legend { padding: 0; font-size: 15px; font-weight: 600; }
+.st-ja ul { margin: 10px 0 8px; padding: 0 0 0 18px; display: grid; gap: 8px; max-width: 64ch; font-size: 14px; line-height: 1.55; color: var(--text-2); }
+.st-ja .check { min-height: 44px; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; }
+.st-ja .check input { width: 22px; height: 22px; margin: 0; }
+.st-pult { scroll-margin: 84px 0 20px; display: grid; gap: 18px; padding: 28px; border-radius: 22px; background: var(--raise); transition: opacity 0.2s var(--ease); }
+.st-pult[inert] { opacity: 0.45; }
+.st-text { margin: 0; max-width: 46ch; font-size: clamp(18px, 2.6vw, 23px); line-height: 1.5; font-weight: 500; letter-spacing: -0.01em; text-wrap: pretty; }
+.st-pegel { height: 56px; }
+.st-pegel canvas { display: block; width: 100%; height: 100%; }
+.st-stand { margin: 0; min-height: 21px; font-size: 14px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.stimme .field textarea { min-height: 76px; font-size: 16px; }
+#zurueck { justify-self: start; }
+@media (max-width: 560px) {
+  .st-pult { padding: 20px 18px; border-radius: 20px; }
+  .st-actions, .st-actions .btn-lg { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .st-pult { transition: none; } }

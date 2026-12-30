@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Deine Stimme · Ayvo</title>
+  <link rel="icon" href="/favicon.png">
+  <script src="/leiste.js"></script>
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/leiste.css">
+  <link rel="stylesheet" href="/stimme.css">
+  <script src="/stimme.js" defer></script>
+</head>
+<body>
+
+  <!-- Anmeldung -->
+  <main id="login" class="login" hidden>
+    <div class="login-card">
+      <img class="login-mark" src="/logo.png" alt="">
+      <h1 class="wordmark chrome">AYVO</h1>
+      <p class="eyebrow">Deine Stimme</p>
+      <p id="login-error" class="alert" role="alert" hidden></p>
+      <p class="lead">Lies einen kurzen Text vor, danach kann Ayvo mit deiner Stimme sprechen. Melde dich dafür mit Discord an.</p>
+      <a class="btn btn-primary btn-lg" href="/auth/login?ziel=stimme"><span data-icon="login"></span>Mit Discord anmelden</a>
+      <p class="fine">Nur für Mitglieder des Ayvo Teams.<br>Wir lesen nur deinen Discord-Namen, keine Nachrichten.<br><a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a> · <a href="/agb">AGB</a></p>
+    </div>
+  </main>
+
+  <div id="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <img src="/logo.png" alt="">
+        <span class="wordmark chrome">AYVO</span>
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="brand-label">Deine Stimme</span>
+      </div>
+      <div class="me">
+        <img id="me-avatar" class="avatar" alt="">
+        <div class="me-text"><strong id="me-name"></strong><span id="me-tag"></span></div>
+        <button id="logout" class="icon-btn" type="button" aria-label="Abmelden" title="Abmelden"><span data-icon="logout"></span></button>
+      </div>
+    </header>
+
+    <main class="apply-wrap">
+      <div class="card apply-card">
+        <div id="bereich" class="apply-form stimme" hidden>
+          <div class="apply-intro">
+            <h1 id="titel" tabindex="-1">Gib Ayvo deine Stimme</h1>
+            <p id="intro" class="muted"></p>
+          </div>
+
+          <!-- Vorhandene Stimme -->
+          <section id="habe" class="st-block" hidden aria-label="Deine Stimme">
+            <label class="field"><span>Was soll deine Stimme sagen?</span>
+              <textarea id="probe-text" rows="2" maxlength="200">Willkommen zu Hause. Die Heizung läuft schon.</textarea></label>
+            <div class="st-actions">
+              <button id="probe" class="btn btn-primary btn-lg" type="button"><span data-icon="play"></span><span data-text>Sprechen lassen</span></button>
+              <button id="neu" class="btn btn-lg" type="button">Neu aufnehmen</button>
+              <button id="weg" class="btn btn-danger btn-lg" type="button">Stimme löschen</button>
+            </div>
+          </section>
+
+          <!-- Aufnehmen -->
+          <section id="nimm" class="st-block" hidden aria-label="Aufnahme">
+            <fieldset id="ja-box" class="st-ja">
+              <legend>Deine Zustimmung</legend>
+              <ul id="punkte"></ul>
+              <label class="check consent"><input id="ja" type="checkbox"><span>Ich stimme zu.</span></label>
+            </fieldset>
+            <div id="pult" class="st-pult" inert>
+              <p id="vorlesen" class="st-text"></p>
+              <div class="st-pegel" aria-hidden="true"><canvas id="pegel"></canvas></div>
+              <p id="stand" class="st-stand" role="status">Such dir einen ruhigen Raum und lies den Text ganz normal vor.</p>
+              <div class="st-actions">
+                <button id="rec" class="btn btn-primary btn-lg" type="button"><span data-icon="mic"></span><span data-text>Aufnahme starten</span></button>
+                <button id="hoer" class="btn btn-lg" type="button" hidden><span data-icon="play"></span><span data-text>Anhören</span></button>
+                <button id="nimmsie" class="btn btn-primary btn-lg" type="button" hidden><span data-icon="check"></span><span data-text>Stimme übernehmen</span></button>
+              </div>
+            </div>
+            <button id="zurueck" class="btn" type="button" hidden>Abbrechen</button>
+          </section>
+          <p id="fehler" class="alert" role="alert" hidden></p>
+        </div>
+
+        <div id="state" class="apply-state" hidden>
+          <div class="empty-icon"><span id="state-icon"></span></div>
+          <h1 id="state-title"></h1>
+          <p id="state-text" class="muted"></p>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
