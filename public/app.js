@@ -427,7 +427,7 @@ function renderDetail(d) {
         bigButton(),
         h('a', { class: 'btn btn-icon', href: `/transkript/${d.id}`, target: '_blank', rel: 'noopener', title: 'Transkript ansehen', 'aria-label': 'Transkript ansehen' }, icon('layers')),
         h('a', { class: 'btn btn-icon', href: `/transkript/${d.id}?download`, download: '', title: 'Transkript herunterladen', 'aria-label': 'Transkript herunterladen' }, icon('download')),
-        h('a', { class: 'btn btn-icon', href: d.url, target: '_blank', rel: 'noopener noreferrer', title: 'In Discord öffnen', 'aria-label': 'In Discord öffnen' }, icon('external')))),
+        d.url && h('a', { class: 'btn btn-icon', href: d.url, target: '_blank', rel: 'noopener noreferrer', title: 'In Discord öffnen', 'aria-label': 'In Discord öffnen' }, icon('external')))),
     ...[applicationBox(d.application)].filter(Boolean), // replaceChildren schreibt null sonst als Text
     h('div', { class: 'd-body', id: 'messages' }),
     d.status === 'closed'
