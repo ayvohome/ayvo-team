@@ -54,7 +54,7 @@
     const bars = document.body.classList.contains('solo') ? [...document.querySelectorAll('.drive-side')] : [...document.querySelectorAll('.sidebar')];
     for (const bar of bars) {
       bar.classList.add('ayvo-bar');
-      bar.prepend(mark('Panel'));
+      bar.prepend(mark(document.body.dataset.pille ?? 'Panel'));
       const foot = make('<div class="bar-foot"></div>');
       foot.append(toggle(false));
       bar.append(foot);
@@ -81,7 +81,7 @@
     if (card) {
       const name = card.querySelector('.eyebrow'), h1 = card.querySelector('h1');
       card.querySelector('.login-mark')?.replaceWith(make('<span class="login-tile" aria-hidden="true"><img src="/assets/geist.svg" alt=""></span>'));
-      h1.before(mark('Panel'));
+      h1.before(mark(document.body.dataset.pille ?? 'Panel'));
       h1.className = 'login-title';
       if (name) { h1.textContent = name.textContent; name.remove(); }
     }
