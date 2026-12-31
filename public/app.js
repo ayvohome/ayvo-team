@@ -421,7 +421,7 @@ function renderDetail(d) {
         d.status === 'open' && h('button', { class: 'btn', type: 'button', onclick: (e) => act(d.id, 'claim', e.currentTarget) }, icon('claim'), 'Übernehmen'),
         d.status === 'claimed' && h('button', { class: 'btn', type: 'button', onclick: (e) => act(d.id, 'unclaim', e.currentTarget) }, icon('back'), 'Freigeben'),
         d.status !== 'closed' && assignSelect(d),
-        d.status !== 'closed' && h('button', { class: 'btn', type: 'button', title: 'Schließen anfragen: die Person im Ticket fragen, ob ihr Anliegen erledigt ist (wie /close-request)', 'aria-label': 'Schließen anfragen', onclick: (e) => act(d.id, 'close-request', e.currentTarget) }, icon('check'), 'Erledigt?'),
+        d.status !== 'closed' && h('button', { class: 'btn', type: 'button', title: 'Schließen anfragen: die Person im Ticket fragen, ob ihr Anliegen erledigt ist (wie /close fragen:True)', 'aria-label': 'Schließen anfragen', onclick: (e) => act(d.id, 'close-request', e.currentTarget) }, icon('check'), 'Erledigt?'),
         d.status !== 'closed' && closeButton(d.id),
         // Nebensachen nur als Symbol: so passt alles neben den Titel und der Verlauf bekommt mehr Höhe
         bigButton(),
@@ -2693,7 +2693,7 @@ function renderDevDash(d) {
   const next = d.events.filter((e) => e.start > Date.now() - 36e5).slice(0, 5);
   $('#dev-events').replaceChildren(...(next.length ? next.map((e) => h('a', { class: 'dev-line', href: e.url, target: '_blank', rel: 'noopener noreferrer' },
     h('strong', {}, e.name), h('span', { class: 'muted small' }, new Date(e.start).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))))
-    : [h('p', { class: 'muted small' }, 'Keine Termine. Mit /tb plant ihr eine Teambesprechung.')]));
+    : [h('p', { class: 'muted small' }, 'Keine Termine. Mit /besprechung plant ihr eine Teambesprechung.')]));
 }
 
 function renderDevTasks(d, isDev) {
