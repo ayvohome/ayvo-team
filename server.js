@@ -2,6 +2,7 @@
 // Seiten und Dateien kommen aus public/ (Zuordnung in site.json). Alles andere (Anmeldung, /api, Uploads, WebSocket) geht an den Ayvo-Bot,
 // der Konten und Daten verwaltet. Geheimnisse gehören nicht in dieses Repository.
 import http from 'node:http';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { extname } from 'node:path';
 
@@ -17,6 +18,8 @@ function page(name) {
   let html = String(read(name));
   for (const [key, file] of Object.entries(site.parts ?? {})) html = html.replaceAll(`%${key}%`, () => String(read(file)));
   for (const [key, value] of Object.entries(site.values ?? {})) html = html.replaceAll(`%${key}%`, () => value);
+  // Version an Skripte und Stile hängen: Cloudflare merkt sie sich vier Stunden, nach einem Update lief sonst altes Skript mit neuer Seite
+  html = html.replace(/((?:src|href)=")(\/[\w./-]+\.(?:js|css))"/g, (all, attr, path) => (site.files[path] ? `${attr}${path}?v=${createHash('sha256').update(read(site.files[path])).digest('hex').slice(0, 10)}"` : all));
   return Buffer.from(html);
 }
 // Alles einmal beim Start laden: Fehlt eine Datei, startet der Container nicht und die bisherige Version läuft weiter.
