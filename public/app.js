@@ -1706,7 +1706,7 @@ function renderCaseDetail() {
       h('div', { class: 'case-title' },
         h('div', { class: 'd-kicker' }, w.case ? `Akte #${w.case}` : 'Akte ohne Nummer', h('span', { class: 'sep' }), w.by === 'AutoMod' || w.by === 'Bot' ? 'automatisch' : 'vom Team'),
         h('h2', {}, w.reason),
-        w.paragraf && h('p', { class: 'muted' }, `Verstoß gegen ${w.paragraf}`),
+        w.paragraf && h('p', { class: 'muted' }, 'Verstoß gegen ', w.paragrafUrl ? h('a', { href: w.paragrafUrl, target: '_blank', rel: 'noopener' }, w.paragraf) : w.paragraf),
         h('div', { class: 'd-meta' }, avatar(w, 'xs'), h('strong', {}, w.name), w.tag && h('span', { class: 'muted' }, `@${w.tag}`),
           h('span', { class: 'dot-sep' }), h('span', { class: `status ${w.active ? 'status-open' : 'status-closed'}` }, w.active ? 'aktiv' : 'abgelaufen'),
           !w.onServer && h('span', { class: 'muted' }, 'nicht mehr auf dem Server'))),
@@ -2415,7 +2415,7 @@ function setupUpdates() {
   $('#up-ai-go').addEventListener('click', async () => {
     const btn = $('#up-ai-go');
     btn.disabled = true;
-    btn.lastChild.textContent = 'SandAI schreibt …';
+    btn.lastChild.textContent = 'Ayvo AI schreibt …';
     try { if (fillUpdate(await api('/api/updates/ai', { text: $('#up-ai').value }))) toast('Ausgefüllt. Bitte prüfen.'); } catch (err) { toast(err.message); } finally {
       btn.disabled = false;
       btn.lastChild.textContent = 'Mit KI ausfüllen';
