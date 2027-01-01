@@ -2837,8 +2837,12 @@ function renderDevTeam(d) {
 
 
 // ---------- Beobachtung (nur Discord Manager) ----------
-const OB = { people: [], sel: null, detail: null, roleReady: true };
-const OB_AREA = { discord: 'Discord', voice: 'Sprache', web: 'Website', status: 'Status' };
+const OB = { people: [], sel: null, detail: null, roleReady: true, filter: 'alle', suche: '', zeigen: 150 };
+// Art des Eintrags -> [Symbol, Farbe]
+const OB_ART = { Nachricht: ['send', 'violet'], Knopf: ['check', 'blue'], Auswahl: ['sort', 'blue'], Formular: ['pencil', 'blue'], Befehl: ['code', 'orange'], Interaktion: ['dot', 'blue'], Sprachkanal: ['mic', 'green'], Seite: ['eye', 'grau'], Aktion: ['wrench', 'yellow'], Download: ['download', 'yellow'], Rolle: ['users', 'pink'], Status: ['shield', 'pink'] };
+const OB_FILTER = [['alle', 'Alle', null], ['text', 'Nachrichten', ['Nachricht']], ['knopf', 'Knöpfe und Menüs', ['Knopf', 'Auswahl', 'Formular', 'Interaktion']], ['befehl', 'Befehle', ['Befehl']], ['panel', 'Panel', ['Seite', 'Aktion', 'Download']], ['sprache', 'Sprache', ['Sprachkanal']], ['status', 'Rollen und Status', ['Rolle', 'Status']]];
+const obTag = (ms) => { const d = new Date(ms), t = (x) => x.toDateString(), g = new Date(); if (t(d) === t(g)) return 'Heute'; g.setDate(g.getDate() - 1); return t(d) === t(g) ? 'Gestern' : d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
+const obUhr = (ms) => new Date(ms).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const obWhen = (ms) => new Date(ms).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 const obRel = (ms) => { const s = (Date.now() - ms) / 1000; if (s < 90) return 'gerade eben'; if (s < 5400) return `vor ${Math.round(s / 60)} min`; if (s < 86400) return `vor ${Math.round(s / 3600)} h`; return `vor ${Math.round(s / 86400)} Tagen`; };
 async function loadObserve() {
@@ -2853,19 +2857,20 @@ function renderObserve() {
     ? h('ul', { class: 'ob-list' }, ...OB.people.map((p) => h('li', {},
       h('button', { class: `ob-person${OB.sel === p.id ? ' active' : ''}`, type: 'button', onclick: () => selectObserve(p.id) },
         h('span', { class: `ob-dot${p.active ? ' on' : ''}`, 'aria-hidden': 'true' }),
-        h('span', { class: 'ob-person-main' }, h('strong', {}, p.name ?? p.id), h('span', { class: 'muted small' }, `${p.count} Ereignisse · zuletzt ${obRel(p.lastAt)}`))))))
+        h('span', { class: 'ob-person-main' }, h('strong', {}, p.name ?? p.id), h('span', { class: 'muted small' }, `${p.count === 1 ? '1 Ereignis' : `${p.count.toLocaleString('de-DE')} Ereignisse`} · zuletzt ${obRel(p.lastAt)}`))))))
     : h('p', { class: 'muted' }, OB.roleReady ? 'Niemand wird gerade beobachtet. Gib jemandem im Discord die Rolle „Beobachtung“, oder trage unten eine ID ein.' : 'Die Rolle „Beobachtung“ gibt es noch nicht. Bitte /setup im Discord ausführen.');
   const add = h('form', { class: 'ob-add', onsubmit: addObserve },
     h('input', { name: 'id', inputmode: 'numeric', autocomplete: 'off', placeholder: 'Discord-ID beobachten', 'aria-label': 'Discord-ID beobachten' }),
     h('button', { class: 'btn btn-sm', type: 'submit' }, 'Rolle geben'));
   const left = h('div', { class: 'ob-side card' },
     h('p', { class: 'muted small' }, 'Sichtbar nur für dich. Die Rolle ist offen, die Person weiß also, dass sie beobachtet wird.'),
-    list, OB.roleReady ? add : null);
+    list, OB.roleReady ? add : null,
+    OB.people.length ? h('a', { class: 'btn ob-csv', href: '/api/observe/export.csv', download: '' }, icon('download'), 'Alles als CSV exportieren') : null);
   const right = h('div', { class: 'ob-main card' }, OB.detail ? obDetail() : h('p', { class: 'muted' }, 'Wähle links eine Person.'));
   $('#view-observe').replaceChildren(h('div', { class: 'ob-grid' }, left, right));
 }
 async function selectObserve(id) {
-  OB.sel = id; OB.detail = null; renderObserve();
+  OB.sel = id; OB.detail = null; OB.filter = 'alle'; OB.suche = ''; OB.zeigen = 150; renderObserve();
   try { OB.detail = await api(`/api/observe/${id}`); } catch (e) { toast(e.message); return; }
   renderObserve();
 }
@@ -2875,14 +2880,41 @@ function obDetail() {
     h('div', { class: 'ob-head' },
       h('div', {}, h('strong', {}, d.name ?? d.id), h('p', { class: 'muted small' }, `ID ${d.id} · seit ${obWhen(d.since)} · ${d.active ? 'wird beobachtet' : 'beendet'}`)),
       h('div', { class: 'ob-head-act' },
-        h('button', { class: 'btn btn-sm', type: 'button', onclick: () => toggleObserve(d.active ? 'remove' : 'add') }, d.active ? 'Beobachtung beenden' : 'Wieder beobachten'),
-        h('button', { class: 'btn btn-sm btn-danger', type: 'button', onclick: clearObserveUi }, 'Protokoll löschen'))),
+        h('a', { class: 'btn', href: `/api/observe/${d.id}/export.csv`, download: '' }, icon('download'), 'Als CSV'),
+        h('button', { class: 'btn', type: 'button', onclick: () => toggleObserve(d.active ? 'remove' : 'add') }, d.active ? 'Beobachtung beenden' : 'Wieder beobachten'),
+        h('button', { class: 'btn btn-danger', type: 'button', onclick: clearObserveUi }, 'Protokoll löschen'))),
     d.events.length
-      ? h('ul', { class: 'ob-events' }, ...d.events.map((e) => h('li', { class: 'ob-ev' },
-        h('span', { class: `ob-badge ob-${e.area}` }, OB_AREA[e.area] ?? e.area),
-        h('span', { class: 'ob-ev-text' }, e.text),
-        h('time', { class: 'muted small' }, obWhen(e.at)))))
+      ? [h('label', { class: 'search ob-search' }, icon('search'), h('input', { type: 'search', placeholder: 'Knopf, Befehl, Kanal oder Text suchen', 'aria-label': 'Protokoll durchsuchen', autocomplete: 'off', value: OB.suche, oninput: (e) => { OB.suche = e.target.value; OB.zeigen = 150; obNeu(); } })),
+        h('div', { class: 'ob-filter', role: 'group', 'aria-label': 'Nach Art filtern' }, OB_FILTER.map(([k, name, arten]) => {
+          const n = arten ? d.events.filter((e) => arten.includes(e.art)).length : d.events.length;
+          return n ? h('button', { class: 'btn', type: 'button', 'data-f': k, 'aria-pressed': String(OB.filter === k), onclick: () => { OB.filter = k; OB.zeigen = 150; obNeu(); } }, name, h('span', { class: 'ob-n' }, n.toLocaleString('de-DE'))) : null;
+        })),
+        h('div', { class: 'ob-log' }, obListe())]
       : h('p', { class: 'muted' }, 'Noch keine Aktivität aufgezeichnet.'));
+}
+/** Nur die Liste neu zeichnen, damit das Suchfeld den Fokus behält */
+function obNeu() {
+  $('#view-observe .ob-log').replaceChildren(...obListe());
+  for (const b of document.querySelectorAll('#view-observe .ob-filter .btn')) b.setAttribute('aria-pressed', String(b.dataset.f === OB.filter));
+}
+function obListe() {
+  const arten = OB_FILTER.find(([k]) => k === OB.filter)?.[2], q = OB.suche.trim().toLowerCase();
+  const alle = OB.detail.events.filter((e) => (!arten || arten.includes(e.art)) && (!q || [e.art, e.text, e.ort, e.detail].some((x) => x?.toLowerCase().includes(q))));
+  if (!alle.length) return [h('p', { class: 'muted' }, 'Dazu gibt es keinen Eintrag. Ändere die Suche oder den Filter.')];
+  const tage = new Map();
+  for (const e of alle.slice(0, OB.zeigen)) { const t = obTag(e.at); if (!tage.has(t)) tage.set(t, []); tage.get(t).push(e); }
+  const rest = alle.length - OB.zeigen;
+  return [...[...tage].map(([t, liste]) => h('section', {}, h('h3', { class: 'ob-tag' }, t), h('ul', { class: 'ob-events' }, liste.map(obZeile)))),
+    rest > 0 ? h('button', { class: 'btn ob-mehr', type: 'button', onclick: () => { OB.zeigen += 300; obNeu(); } }, `Ältere anzeigen (noch ${rest.toLocaleString('de-DE')})`) : null].filter(Boolean);
+}
+function obZeile(e) {
+  const [bild, farbe] = OB_ART[e.art] ?? ['dot', 'grau'];
+  const neben = [e.ort, e.detail, e.mal > 1 && `${e.mal} Aufrufe bis ${obUhr(e.bis)}`].filter(Boolean);
+  return h('li', { class: 'ob-ev' },
+    h('span', { class: `ob-bild ob-${farbe}`, title: e.art }, icon(bild)),
+    h('div', { class: 'ob-ev-main' }, h('p', { class: 'ob-ev-text' }, h('span', { class: 'sr-only' }, `${e.art}: `), e.text), neben.length ? h('p', { class: 'ob-ev-neben' }, neben.join(' · ')) : null),
+    h('div', { class: 'ob-ev-rand' }, h('time', { datetime: new Date(e.at).toISOString() }, obUhr(e.at)),
+      e.link ? h('a', { class: 'ob-link', href: e.link, target: '_blank', rel: 'noopener', title: 'In Discord öffnen', 'aria-label': 'In Discord öffnen' }, icon('external')) : null));
 }
 async function addObserve(ev) {
   ev.preventDefault();
