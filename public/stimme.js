@@ -30,7 +30,7 @@ function hinweis(name, title, text) {
 function zeige() {
   const v = me.stimme;
   if (!me.team && !v) return hinweis('lock', 'Nur fürs Team', 'Eine eigene Stimme können Mitglieder des Ayvo Teams aufnehmen.');
-  if (!v && !me.klonen) return hinweis('clock', 'Noch nicht eingeschaltet', me.laeuft ? 'Aufnahmen aus dem Team sind auf dem Server noch nicht freigeschaltet. Das Management kann das ändern.' : 'Der Sprachdienst auf dem Server läuft gerade nicht. Bitte schau später noch einmal vorbei.');
+  if (!v && !me.klonen) return hinweis('clock', 'Noch nicht eingeschaltet', me.grund ? me.grund : me.laeuft ? 'Aufnahmen aus dem Team sind auf dem Server noch nicht freigeschaltet. Das Management kann das ändern.' : 'Der Sprachdienst auf dem Server läuft gerade nicht. Bitte schau später noch einmal vorbei.');
   $('#state').hidden = true; $('#bereich').hidden = false;
   const nimm = !v || neuAufnehmen;
   $('#nimm').hidden = !nimm; $('#habe').hidden = nimm; $('#zurueck').hidden = !v;
