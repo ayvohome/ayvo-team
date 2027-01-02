@@ -113,6 +113,18 @@ async function frage(pfad, o) {
   return r;
 }
 
+/** Fragt nach, bis der Server die Aufnahme verarbeitet hat. Eine kurze Unterbrechung der Verbindung zählt nicht als Fehler. */
+async function warteAufStimme() {
+  const ende = Date.now() + 360_000;
+  while (me.arbeitet) {
+    if (Date.now() > ende) throw new Error('Das hat zu lange gedauert. Bitte versuch es später noch einmal.');
+    await new Promise((r) => { setTimeout(r, 3000); });
+    me = await frage('').then((r) => r.json()).catch(() => me);
+  }
+  if (me.fehler) throw new Error(me.fehler);
+  if (!me.stimme) throw new Error('Der Server wurde währenddessen neu gestartet. Bitte versuch es noch einmal.');
+}
+
 $('#ja').addEventListener('change', () => { if ($('#ja').checked) { $('#pult').inert = false; $('#pult').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } else verwirf(); malePegel(); });
 $('#rec').addEventListener('click', () => { if (rec) rec.stop(); else starte(); });
 $('#hoer').addEventListener('click', async () => {
@@ -121,9 +133,10 @@ $('#hoer').addEventListener('click', async () => {
   try { await spiele(await aufnahme.arrayBuffer(), () => label(b, 'Anhören')); } catch { label(b, 'Anhören'); fehler('Die Aufnahme lässt sich nicht abspielen. Bitte nimm sie noch einmal auf.'); }
 });
 $('#nimmsie').addEventListener('click', async () => {
-  fehler(); still(); sperre(true); label($('#nimmsie'), 'Wird übernommen …'); stand('Deine Stimme wird übernommen. Das kann bis zu zwei Minuten dauern, lass die Seite offen.');
+  fehler(); still(); sperre(true); label($('#nimmsie'), 'Wird übernommen …'); stand('Deine Stimme wird übernommen. Das kann ein paar Minuten dauern, lass die Seite offen.');
   try {
     me = await (await frage('', { method: 'POST', headers: { 'X-Zustimmung': String(me.fassung), 'Content-Type': 'application/octet-stream' }, body: aufnahme })).json();
+    await warteAufStimme();
     neuAufnehmen = false; leeren(); zeige(); $('#titel').focus();
   } catch (e) { fehler(e.message); stand('Deine Aufnahme ist noch da.'); }
   sperre(false); label($('#nimmsie'), 'Stimme übernehmen');
@@ -160,5 +173,10 @@ $('#weg').addEventListener('click', async () => {
   $('#vorlesen').textContent = me.vorlesen;
   $('#punkte').append(...me.zustimmung.map((t) => Object.assign(document.createElement('li'), { textContent: t })));
   zeige(); malePegel();
+  if (me.fehler) fehler(me.fehler);
+  if (me.arbeitet) { // Seite während der Verarbeitung neu geladen
+    sperre(true); stand('Deine letzte Aufnahme wird noch verarbeitet. Das kann ein paar Minuten dauern.');
+    await warteAufStimme().then(() => { leeren(); zeige(); }, (e) => { leeren(); fehler(e.message); }); sperre(false);
+  }
   if (!navigator.mediaDevices || !window.MediaRecorder) { $('#rec').disabled = true; fehler('Dieser Browser kann nicht aufnehmen. Nimm Chrome, Edge, Firefox oder Safari in einer aktuellen Fassung.'); }
 })();
