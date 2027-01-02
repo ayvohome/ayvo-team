@@ -52,7 +52,8 @@
 
           <!-- Vorhandene Stimme -->
           <section id="habe" class="st-block" hidden aria-label="Deine Stimme">
-            <label class="field"><span>Was soll deine Stimme sagen?</span>
+            <p id="tipp" class="st-tipp"></p>
+            <label class="field"><span>Was soll deine Stimme sagen? Deutsch oder Englisch</span>
               <textarea id="probe-text" rows="2" maxlength="200">Willkommen zu Hause. Die Heizung läuft schon.</textarea></label>
             <div class="st-actions">
               <button id="probe" class="btn btn-primary btn-lg" type="button"><span data-icon="play"></span><span data-text>Sprechen lassen</span></button>
@@ -70,12 +71,14 @@
             </fieldset>
             <div id="pult" class="st-pult" inert>
               <p id="vorlesen" class="st-text"></p>
-              <div class="st-pegel" aria-hidden="true"><canvas id="pegel"></canvas></div>
-              <p id="stand" class="st-stand" role="status">Such dir einen ruhigen Raum und lies den Text ganz normal vor.</p>
-              <div class="st-actions">
-                <button id="rec" class="btn btn-primary btn-lg" type="button"><span data-icon="mic"></span><span data-text>Aufnahme starten</span></button>
-                <button id="hoer" class="btn btn-lg" type="button" hidden><span data-icon="play"></span><span data-text>Anhören</span></button>
-                <button id="nimmsie" class="btn btn-primary btn-lg" type="button" hidden><span data-icon="check"></span><span data-text>Stimme übernehmen</span></button>
+              <div class="st-leiste">
+                <div class="st-pegel" aria-hidden="true"><canvas id="pegel"></canvas></div>
+                <p id="stand" class="st-stand" role="status">Such dir einen ruhigen Raum und lies den Text ganz normal vor.</p>
+                <div class="st-actions">
+                  <button id="rec" class="btn btn-primary btn-lg" type="button"><span data-icon="mic"></span><span data-text>Aufnahme starten</span></button>
+                  <button id="hoer" class="btn btn-lg" type="button" hidden><span data-icon="play"></span><span data-text>Anhören</span></button>
+                  <button id="nimmsie" class="btn btn-primary btn-lg" type="button" hidden><span data-icon="check"></span><span data-text>Stimme übernehmen</span></button>
+                </div>
               </div>
             </div>
             <button id="zurueck" class="btn" type="button" hidden>Abbrechen</button>

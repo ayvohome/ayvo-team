@@ -11,7 +11,7 @@ const ICONS = {
   play: '<path d="M7 4.5v15l12-7.5z"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
 };
-const MIN = 12, MAX = 45; // Sekunden
+const MIN = 20, MAX = 90; // Sekunden
 const $ = (s) => document.querySelector(s);
 function icon(name) {
   const t = document.createElement('template');
@@ -37,8 +37,10 @@ function zeige() {
   $('#neu').hidden = !me.team || !me.klonen;
   $('#probe').hidden = !me.team; $('#probe-text').closest('label').hidden = !me.team;
   $('#titel').textContent = nimm ? (v ? 'Stimme neu aufnehmen' : 'Gib Ayvo deine Stimme') : 'Deine Stimme ist bereit';
-  $('#intro').textContent = nimm ? 'Du liest einen kurzen Text vor, das dauert etwa eine halbe Minute. Gespeichert wird nur ein Modell deiner Stimme, die Aufnahme selbst nicht.'
+  $('#intro').textContent = nimm ? 'Du liest einen kurzen Text vor, das dauert etwa eine Minute. Gespeichert wird nur ein Modell deiner Stimme, die Aufnahme selbst nicht.'
     : `Aufgenommen am ${new Date(v.at).toLocaleDateString('de-DE', { dateStyle: 'long' })}. ${v.spricht.length ? `Ayvo benutzt sie gerade als ${v.spricht.join(' und ')}.` : 'Ayvo benutzt sie gerade noch nicht, das entscheidet das Management.'}`;
+  const tipp = !v ? '' : !v.englisch ? 'Deine Stimme spricht bisher nur Deutsch. Nimm sie neu auf, dann kann sie auch Englisch und klingt besser.' : v.sekunden < 24 ? `Gelernt aus nur ${v.sekunden} Sekunden. Mit dem ganzen Text klingt sie mehr nach dir, nimm sie dafür neu auf.` : v.laut ? 'Im Hintergrund war es recht laut, das hört man mit. In einem ruhigen Raum klingt sie besser.' : `Gelernt aus ${v.sekunden} Sekunden. Sie spricht Deutsch und Englisch.`;
+  $('#tipp').textContent = tipp;
 }
 
 // ---------- Ton abspielen. Über Web Audio, weil die Sicherheitsregeln der Seite keine Ton-Dateien aus dem Speicher erlauben ----------
@@ -74,7 +76,7 @@ async function starte() {
   const c = audio();
   let strom;
   $('#rec').disabled = true;
-  try { strom = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: true } }); }
+  try { strom = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: false } }); }
   catch (e) { return fehler(e.name === 'NotFoundError' ? 'Es ist kein Mikrofon angeschlossen.' : 'Der Browser darf das Mikrofon nicht benutzen. Erlaube es in den Einstellungen der Seite und versuch es noch einmal.'); }
   finally { $('#rec').disabled = false; }
   if (!$('#ja').checked || $('#nimm').hidden) return strom.getTracks().forEach((t) => t.stop()); // inzwischen abgebrochen
@@ -91,15 +93,15 @@ async function starte() {
   const zeit = setInterval(() => { const s = sek(); label($('#rec'), s < MIN ? 'Aufnahme läuft' : 'Fertig'); $('#rec').disabled = s < MIN; sage(s < MIN ? 'Aufnahme läuft, lies den ganzen Text vor.' : 'Wenn du fertig bist, tippe auf Fertig.'); }, 250);
   r.ondataavailable = (e) => { if (e.data.size) teile.push(e.data); };
   r.onstop = () => {
-    clearInterval(uhr); clearInterval(zeit); quelle.disconnect(); strom.getTracks().forEach((t) => t.stop()); rec = null;
+    clearInterval(uhr); clearInterval(zeit); quelle.disconnect(); strom.getTracks().forEach((t) => t.stop()); rec = null; $('#pult').classList.remove('laeuft');
     if (r.verworfen) return leeren();
     $('#rec').disabled = false; $('#rec').classList.remove('btn-primary'); label($('#rec'), 'Noch einmal');
     aufnahme = new Blob(teile, { type: r.mimeType }); malePegel();
-    const leise = [...balken].sort((a, b) => b - a)[Math.floor(balken.length / 5)] < 0.01;
+    const leise = [...balken].sort((a, b) => b - a)[Math.floor(balken.length / 5)] < 0.004; // gleichmäßig laut macht es der Server
     stand(leise ? 'Das war sehr leise. Geh näher ans Mikrofon und nimm noch einmal auf.' : `${Math.round(sek())} Sekunden aufgenommen. Hör kurz rein, ob alles gut klingt.`);
     $('#hoer').hidden = $('#nimmsie').hidden = false;
   };
-  rec = r; r.start(); $('#hoer').hidden = $('#nimmsie').hidden = true; $('#rec').classList.add('btn-primary');
+  rec = r; r.start(); $('#pult').classList.add('laeuft'); $('#vorlesen').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); $('#hoer').hidden = $('#nimmsie').hidden = true; $('#rec').classList.add('btn-primary');
 }
 const verwirf = () => { if (rec) { rec.verworfen = true; rec.stop(); } else leeren(); };
 function leeren() { // zurück auf Anfang

@@ -1,4 +1,5 @@
 /* Eigene Stimme aufnehmen (web/stimme.html). Ergänzt app.css. Der Text zum Vorlesen ist der Mittelpunkt, darunter der Pegel. */
+.apply-card { overflow: clip; } /* hidden würde die Leiste unten nicht stehen lassen */
 .stimme { gap: 28px; }
 .stimme h1:focus { outline: none; }
 .stimme .btn { min-height: 44px; }
@@ -10,9 +11,12 @@
 .st-ja ul { margin: 10px 0 8px; padding: 0 0 0 18px; display: grid; gap: 8px; max-width: 64ch; font-size: 14px; line-height: 1.55; color: var(--text-2); }
 .st-ja .check { min-height: 44px; display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; }
 .st-ja .check input { width: 22px; height: 22px; margin: 0; }
-.st-pult { scroll-margin: 84px 0 20px; display: grid; gap: 18px; padding: 28px; border-radius: 22px; background: var(--raise); transition: opacity 0.2s var(--ease); }
+.st-pult { scroll-margin: 84px 0 20px; display: flex; flex-direction: column; gap: 18px; padding: 28px; border-radius: 22px; background: var(--raise); transition: opacity 0.2s var(--ease); }
 .st-pult[inert] { opacity: 0.45; }
-.st-text { margin: 0; max-width: 46ch; font-size: clamp(18px, 2.6vw, 23px); line-height: 1.5; font-weight: 500; letter-spacing: -0.01em; text-wrap: pretty; }
+.st-text { margin: 0; max-width: 46ch; font-size: clamp(18px, 2.6vw, 23px); line-height: 1.5; font-weight: 500; letter-spacing: -0.01em; text-wrap: pretty; white-space: pre-line; scroll-margin-top: 92px; }
+.st-leiste { display: grid; gap: 18px; }
+.st-pult.laeuft .st-leiste { position: sticky; bottom: 0; margin-bottom: -28px; padding: 14px 0 calc(28px + env(safe-area-inset-bottom)); background: var(--raise); border-radius: 0 0 22px 22px; } /* Knopf bleibt beim Vorlesen in Reichweite. Das Pult ist flex, im Raster bliebe die Leiste in ihrer Zeile */
+.st-tipp { margin: 0; max-width: 60ch; font-size: 15px; line-height: 1.55; color: var(--text-2); }
 .st-pegel { height: 56px; }
 .st-pegel canvas { display: block; width: 100%; height: 100%; }
 .st-stand { margin: 0; min-height: 21px; font-size: 14px; color: var(--text-2); font-variant-numeric: tabular-nums; }
@@ -20,6 +24,7 @@
 #zurueck { justify-self: start; }
 @media (max-width: 560px) {
   .st-pult { padding: 20px 18px; border-radius: 20px; }
+  .st-pult.laeuft .st-leiste { margin-bottom: -20px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
   .st-actions, .st-actions .btn-lg { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .st-pult { transition: none; } }
