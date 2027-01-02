@@ -88,7 +88,7 @@
     // Panels: unter „Mit Discord anmelden“ der zweite Weg, unten in der Leiste die Einstellungen dazu (Seite /konto, src/konten.js)
     for (const a of document.querySelectorAll('a[href^="/auth/login"]')) {
       const goal = new URL(a.href).searchParams.get('ziel') ?? '';
-      if (a.closest('.an-step') || !['', 'mail', 'websites', 'ai', 'watch', 'meet'].includes(goal)) continue;
+      if (a.closest('.an-step') || !['', 'mail', 'websites', 'ai', 'watch', 'meet', 'stimme'].includes(goal)) continue;
       const b = make('<a class="btn btn-lg mail-login">Mit E-Mail anmelden</a>');
       b.href = `/auth/email${goal ? `?ziel=${goal}` : ''}`;
       if (a.classList.contains('btn-xl')) b.classList.replace('btn-lg', 'btn-xl');
